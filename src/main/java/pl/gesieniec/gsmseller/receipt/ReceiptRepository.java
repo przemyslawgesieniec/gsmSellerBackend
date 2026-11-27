@@ -18,7 +18,12 @@ public interface ReceiptRepository extends
 
     Optional<ReceiptEntity> findByTechnicalId(UUID technicalId);
 
-    Optional<ReceiptEntity> findFirstByOrderByCreateDateDesc();
+    @Query("""
+        SELECT MAX(CAST(SUBSTRING(r.number, 1, LOCATE('/', r.number) - 1) AS integer))
+        FROM ReceiptEntity r
+        WHERE r.number LIKE CONCAT('%', :periodSuffix)
+        """)
+    Optional<Integer> findMaxSequenceForPeriod(@Param("periodSuffix") String periodSuffix);
 
     Page<ReceiptEntity> findByCreatedByOrderByCreateDateDesc(String createdBy, Pageable pageable);
 

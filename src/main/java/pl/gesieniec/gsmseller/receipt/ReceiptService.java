@@ -2,6 +2,7 @@ package pl.gesieniec.gsmseller.receipt;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -179,42 +180,9 @@ public class ReceiptService {
     // ===============================
 
     private String prepareNumber(LocalDate sellDate) {
-        int currentMonth = sellDate.getMonthValue();
-        int currentYear = sellDate.getYear();
-
-        return receiptRepository.findFirstByOrderByCreateDateDesc()
-            .map(e -> generateNextNumber(e.getNumber(), currentMonth, currentYear))
-            .orElse(String.format("%03d/%d/%d", 1, currentMonth, currentYear));
-    }
-
-    private String generateNextNumber(String lastNumber, int currentMonth, int currentYear) {
-        log.info("🔢 Ostatni numer dokumentu: {}", lastNumber);
-
-        if (lastNumber == null || lastNumber.isBlank()) {
-            throw new IllegalArgumentException("Invalid invoice number: " + lastNumber);
-        }
-
-        String[] parts = lastNumber.split("/");
-        if (parts.length != 3) {
-            throw new IllegalArgumentException("Invalid invoice number: " + lastNumber);
-        }
-
-        int lastNumberPart = Integer.parseInt(parts[0]);
-        int lastMonth = Integer.parseInt(parts[1]);
-        int lastYear = Integer.parseInt(parts[2]);
-
-        int newNumberPart;
-
-        if (lastMonth == currentMonth && lastYear == currentYear) {
-            newNumberPart = lastNumberPart + 1;
-        } else {
-            newNumberPart = 1;
-        }
-
-        String newNumber = String.format("%03d/%d/%d", newNumberPart, currentMonth, currentYear);
-
-        log.info("🔢 Nowy numer dokumentu: {}", newNumber);
-        return newNumber;
+        String periodSuffix = "/" + sellDate.getMonthValue() + "/" + sellDate.getYear();
+        int nextSequence = receiptRepository.findMaxSequenceForPeriod(periodSuffix).orElse(0) + 1;
+        return String.format(Locale.ROOT, "%03d%s", nextSequence, periodSuffix);
     }
 
     @Transactional(readOnly = true)
