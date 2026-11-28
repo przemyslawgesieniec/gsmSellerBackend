@@ -48,6 +48,9 @@ cloudflare:
   env: ${APP_ENV:dev}
 
 logging:
+  structured:
+    format:
+      console: logstash
   level:
     org.springframework.security: DEBUG
     org.springframework.web: DEBUG
