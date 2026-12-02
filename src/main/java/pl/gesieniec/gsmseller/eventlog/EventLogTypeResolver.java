@@ -4,7 +4,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 
 @Component
-class EventLogTypeResolver {
+public class EventLogTypeResolver {
 
     EventLogType resolve(String method, String path) {
         if ("/api/v1/auth/register".equals(path)) return EventLogType.USER_REGISTERED;

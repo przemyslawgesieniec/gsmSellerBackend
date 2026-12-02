@@ -1,6 +1,11 @@
 package pl.gesieniec.gsmseller.repair;
 
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
+import pl.gesieniec.gsmseller.common.InvalidFieldsException;
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import org.springframework.util.StringUtils;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -87,9 +92,9 @@ public class RepairService {
     @Transactional(readOnly = true)
     public byte[] generateReceiptPdf(UUID technicalId) {
         Repair repair = repository.findByTechnicalId(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
         if (!repair.isForCustomer()) {
-            throw new IllegalStateException("Receipts are only available for customer repairs");
+            throw new OperationNotAllowedException("Receipts are only available for customer repairs");
         }
         return pdfService.generateRepairReceiptPdf(repair);
     }
@@ -97,9 +102,9 @@ public class RepairService {
     @Transactional
     public byte[] generateHandoverPdf(UUID technicalId) {
         Repair repair = repository.findForUpdate(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
         if (!repair.isForCustomer()) {
-            throw new IllegalStateException("Handover documents are only available for customer repairs");
+            throw new OperationNotAllowedException("Handover documents are only available for customer repairs");
         }
         
         if (List.of(RepairStatus.NAPRAWIONY, RepairStatus.ANULOWANY, RepairStatus.NIE_DO_NAPRAWY).contains(repair.getStatus())) {
@@ -120,10 +125,11 @@ public class RepairService {
                     .orElse(null);
         }
 
+        validateClientDetails(dto, dto.isForCustomer());
         RepairClient client = null;
         if (dto.getClientTechnicalId() != null) {
             client = clientRepository.findByTechnicalId(dto.getClientTechnicalId())
-                .orElseThrow(() -> new RuntimeException("Client not found: " + dto.getClientTechnicalId()));
+                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono klienta naprawy."));
         } else if (dto.isAnonymous()) {
             // Anonymous client, only phone number is required
             client = RepairClient.create("Klient", "Anonimowy", dto.getClientPhoneNumber());
@@ -210,12 +216,15 @@ public class RepairService {
     @Transactional
     public RepairDto updateRepair(UUID technicalId, RepairDto dto) {
         Repair repair = repository.findForUpdate(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
 
+        validateClientDetails(dto, repair.isForCustomer());
         RepairClient client = null;
         if (dto.getClientTechnicalId() != null) {
             client = clientRepository.findByTechnicalId(dto.getClientTechnicalId())
-                .orElseThrow(() -> new RuntimeException("Client not found: " + dto.getClientTechnicalId()));
+                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono klienta naprawy."));
+        } else if (dto.isAnonymous()) {
+            client = clientRepository.save(RepairClient.create("Klient", "Anonimowy", dto.getClientPhoneNumber()));
         } else if (dto.getClientName() != null && !dto.getClientName().isBlank()) {
             client = RepairClient.create(dto.getClientName(), dto.getClientSurname(), dto.getClientPhoneNumber());
             client = clientRepository.save(client);
@@ -278,7 +287,7 @@ public class RepairService {
         String servicePointName
     ) {
         Repair repair = repository.findForUpdate(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
 
         if (status == RepairStatus.W_NAPRAWIE) {
             if (servicePointTechnicalId != null || (servicePointName != null && !servicePointName.isBlank())) {
@@ -297,7 +306,7 @@ public class RepairService {
     @Transactional
     public RepairDto unarchiveRepair(UUID technicalId) {
         Repair repair = repository.findForUpdate(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
         repair.unarchive();
         return mapper.toDto(repair);
     }
@@ -320,23 +329,44 @@ public class RepairService {
     public RepairDto getRepair(UUID technicalId) {
         return repository.findByTechnicalId(technicalId)
             .map(mapper::toDto)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
+    }
+
+    private void validateClientDetails(RepairDto repair, boolean forCustomer) {
+        if (repair.getClientTechnicalId() != null) return;
+        boolean anonymous = repair.isAnonymous();
+        boolean newClient = StringUtils.hasText(repair.getClientName())
+            || StringUtils.hasText(repair.getClientSurname())
+            || StringUtils.hasText(repair.getClientPhoneNumber());
+        if (!forCustomer && !anonymous && !newClient) return;
+
+        var fields = new java.util.LinkedHashMap<String, String>();
+        if (!anonymous && !StringUtils.hasText(repair.getClientName())) {
+            fields.put("clientName", "Wybierz klienta lub podaj imię.");
+        }
+        if (!anonymous && !StringUtils.hasText(repair.getClientSurname())) {
+            fields.put("clientSurname", "Podaj nazwisko klienta.");
+        }
+        if (!StringUtils.hasText(repair.getClientPhoneNumber())) {
+            fields.put("clientPhoneNumber", "Podaj numer telefonu klienta.");
+        }
+        if (!fields.isEmpty()) throw new InvalidFieldsException(fields);
     }
 
     @Transactional
     public void restoreToShop(UUID technicalId, RestoreToShopRequest request) {
         Repair repair = repository.findForUpdate(technicalId)
-            .orElseThrow(() -> new RuntimeException("Repair not found: " + technicalId));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono naprawy."));
 
         if (repair.isForCustomer() || repair.getPhoneTechnicalId() == null) {
-            throw new IllegalStateException("This repair is not linked to a shop phone");
+            throw new OperationNotAllowedException("This repair is not linked to a shop phone");
         }
 
         PhoneStock phone = phoneStockRepository.findByTechnicalId(repair.getPhoneTechnicalId())
-            .orElseThrow(() -> new RuntimeException("Associated phone not found: " + repair.getPhoneTechnicalId()));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono telefonu powiązanego z naprawą."));
 
         LocationEntity location = locationRepository.findByTechnicalId(request.getLocationTechnicalId())
-            .orElseThrow(() -> new RuntimeException("Location not found: " + request.getLocationTechnicalId()));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono docelowej lokalizacji."));
 
         // Update phone
         phone.acceptAtLocation(location);

@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.location;
 
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class LocationService {
 
     public LocationEntity getLocationByTechnicalId(UUID technicalId) {
         return locationRepository.findByTechnicalId(technicalId)
-            .orElseThrow(() -> new RuntimeException("Location not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono lokalizacji."));
     }
 
     public List<LocationDto> getAllLocations() {

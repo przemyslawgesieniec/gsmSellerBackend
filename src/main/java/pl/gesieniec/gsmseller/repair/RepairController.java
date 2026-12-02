@@ -1,5 +1,7 @@
 package pl.gesieniec.gsmseller.repair;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -63,8 +65,8 @@ public class RepairController {
     }
 
     @PostMapping
-    public RepairDto addRepair(@RequestBody RepairDto dto) {
-        log.info("Dodawanie nowej naprawy: {}", dto);
+    public RepairDto addRepair(@Valid @RequestBody RepairDto dto) {
+        log.info("Dodawanie nowej naprawy");
         return service.addRepair(dto);
     }
 
@@ -77,8 +79,8 @@ public class RepairController {
     public record DeleteRepairRequest(String rma) {}
 
     @PutMapping("/{technicalId}")
-    public RepairDto updateRepair(@PathVariable UUID technicalId, @RequestBody RepairDto dto) {
-        log.info("Aktualizacja naprawy {}: {}", technicalId, dto);
+    public RepairDto updateRepair(@PathVariable UUID technicalId, @Valid @RequestBody RepairDto dto) {
+        log.info("Aktualizacja naprawy {}", technicalId);
         return service.updateRepair(technicalId, dto);
     }
 
@@ -87,7 +89,7 @@ public class RepairController {
         @PathVariable UUID technicalId,
         @RequestParam RepairStatus status,
         @RequestParam(required = false) UUID servicePointTechnicalId,
-        @RequestParam(required = false) String servicePointName
+        @RequestParam(required = false) @Size(max = 255, message = "Maksymalnie 255 znaków.") String servicePointName
     ) {
         log.info("Zmiana statusu naprawy {} na {}", technicalId, status);
         return service.updateStatus(technicalId, status, servicePointTechnicalId, servicePointName);
@@ -122,7 +124,7 @@ public class RepairController {
     @PostMapping("/{technicalId}/restore-to-shop")
     public ResponseEntity<Void> restoreToShop(
         @PathVariable UUID technicalId,
-        @RequestBody RestoreToShopRequest request
+        @Valid @RequestBody RestoreToShopRequest request
     ) {
         log.info("Przywracanie naprawionego telefonu na sklep: {}", technicalId);
         service.restoreToShop(technicalId, request);

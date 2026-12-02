@@ -1,3 +1,4 @@
 package pl.gesieniec.gsmseller.user;
 
-public record DynamicLocationRequest(boolean enabled) {}
+import jakarta.validation.constraints.NotNull;
+public record DynamicLocationRequest(@NotNull(message = "Uzupełnij wymagane pole.") Boolean enabled) {}

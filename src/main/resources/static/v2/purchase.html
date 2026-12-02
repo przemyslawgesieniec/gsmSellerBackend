@@ -11,7 +11,9 @@
   <link href="assets/vendor/tom-select.css" rel="stylesheet"/>
   <link href="assets/vendor/flatpickr.css" rel="stylesheet"/>
   <link href="assets/css/workspace.css" rel="stylesheet"/>
- </head>
+   <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
+</head>
  <body data-page="purchase">
   <a class="skip-link" href="#main-content">
    Przejdź do treści
@@ -239,16 +241,16 @@
           <label for="agreedPriceInput">
            Ustalona kwota
           </label>
-          <input id="agreedPriceInput" min="0.01" step="0.01" type="number"/>
+          <input id="agreedPriceInput" min="0.01" step="0.01" type="number" required="" data-api-field="agreedPrice"/>
          </div>
          <div class="purchase-action-buttons">
-          <button class="button-small blue darken-2" id="saveAgreedPriceBtn">
+          <button class="button-small blue darken-2" id="saveAgreedPriceBtn" data-validate="#agreedPriceInput">
            <i class="ui-icon left">
             price_check
            </i>
            Cena ustalona
           </button>
-          <button class="button-small green darken-2" id="markPurchasedBtn">
+          <button class="button-small green darken-2" id="markPurchasedBtn" data-validate="#agreedPriceInput">
            <i class="ui-icon left">
             check_circle
            </i>
@@ -261,7 +263,7 @@
           <label for="closureReasonInput">
            Powód zamknięcia bez skupu
           </label>
-          <textarea class="text-area" id="closureReasonInput"></textarea>
+          <textarea class="text-area" id="closureReasonInput" maxlength="255" required="" data-api-field="reason"></textarea>
          </div>
          <div class="purchase-close-row">
           <label>
@@ -270,7 +272,7 @@
             Klient został poinformowany
            </span>
           </label>
-          <button class="button-small red darken-2" id="closeFailedBtn">
+          <button class="button-small red darken-2" id="closeFailedBtn" data-validate="#closureReasonInput">
            <i class="ui-icon left">
             cancel
            </i>
@@ -295,9 +297,9 @@
          <label for="newCommentInput">
           Dodaj komentarz
          </label>
-         <textarea class="text-area" id="newCommentInput"></textarea>
+         <textarea class="text-area" id="newCommentInput" required="" data-api-field="content"></textarea>
         </div>
-        <button class="button-small blue darken-2" id="addCommentBtn">
+        <button class="button-small blue darken-2" id="addCommentBtn" data-validate="#newCommentInput">
          <i class="ui-icon left">
           add_comment
          </i>

@@ -1,6 +1,7 @@
 package pl.gesieniec.gsmseller.eventlog;
 
 import java.time.Instant;
+import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 
 final class EventLogSpecifications {
@@ -9,11 +10,12 @@ final class EventLogSpecifications {
     }
 
     static Specification<EventLogEntry> matches(
-        EventLogType eventType, String imei, String actorUsername, Instant from, Instant to
+        EventLogType eventType, String imei, String actorUsername, UUID errorId, Instant from, Instant to
     ) {
         return Specification.where(hasType(eventType))
             .and(hasImei(imei))
             .and(hasActor(actorUsername))
+            .and((root, query, cb) -> errorId == null ? cb.conjunction() : cb.equal(root.get("errorReference"), errorId))
             .and(occurredAfter(from))
             .and(occurredBefore(to));
     }

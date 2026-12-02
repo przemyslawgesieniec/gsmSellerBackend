@@ -21,6 +21,8 @@
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
@@ -42,7 +44,7 @@
 
       <div style="max-width:250px;">
         <label for="vatSelect">Stawka VAT</label>
-        <select id="vatSelect">
+        <select id="vatSelect" required="" data-api-field="vatRate">
           <option value="ZW">ZW</option>
           <option value="0%">0%</option>
           <option value="5%">5%</option>
@@ -63,7 +65,7 @@
     <!-- INFORMACJE DLA KLIENTA -->
     <div class="section">
       <div class="input-field">
-        <textarea id="customerNote" class="materialize-textarea"></textarea>
+        <textarea id="customerNote" class="materialize-textarea" maxlength="255"></textarea>
         <label for="customerNote">INFORMACJE DLA KLIENTA (WIDOCZNE NA PARAGONIE)</label>
       </div>
     </div>

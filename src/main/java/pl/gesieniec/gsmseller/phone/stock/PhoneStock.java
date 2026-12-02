@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.phone.stock;
 
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
@@ -177,7 +178,7 @@ public class PhoneStock {
 
     public void sell(BigDecimal soldPrice, String sellingInfo) {
         if (this.status != Status.DOSTĘPNY) {
-            throw new IllegalStateException("Phone cannot be sold in status: " + status);
+            throw new OperationNotAllowedException("Phone cannot be sold in status: " + status);
         }
 
         this.status = Status.SPRZEDANY;
@@ -202,7 +203,7 @@ public class PhoneStock {
 
     public void remove() {
         if (!canBeRemoved()) {
-            throw new IllegalStateException(
+            throw new OperationNotAllowedException(
                 "Phone cannot be removed in status: " + this.status
             );
         }
@@ -212,7 +213,7 @@ public class PhoneStock {
 
     public void restore() {
         if (this.status != Status.USUNIĘTY && this.status != Status.ODDANY) {
-            throw new IllegalStateException("Only deleted or handed-over phones can be restored");
+            throw new OperationNotAllowedException("Only deleted or handed-over phones can be restored");
         }
 
         if (this.status == Status.ODDANY || this.location != null) {
@@ -229,7 +230,7 @@ public class PhoneStock {
 
     public void removeFromLocation() {
         if (!canBeRemovedFromLocation()) {
-            throw new IllegalStateException(
+            throw new OperationNotAllowedException(
                 "Phone cannot be removed in status: " + this.status
             );
         }
@@ -239,13 +240,13 @@ public class PhoneStock {
 
     public void moveToLocation(LocationEntity destination) {
         if (this.status != Status.DOSTĘPNY) {
-            throw new IllegalStateException("Tylko dostępny telefon można przenieść do innej lokalizacji");
+            throw new OperationNotAllowedException("Tylko dostępny telefon można przenieść do innej lokalizacji");
         }
         if (this.location == null) {
-            throw new IllegalStateException("Telefon nie jest przypisany do lokalizacji");
+            throw new OperationNotAllowedException("Telefon nie jest przypisany do lokalizacji");
         }
         if (this.location == destination || (this.location.getId() != null && this.location.getId().equals(destination.getId()))) {
-            throw new IllegalStateException("Telefon już znajduje się w tej lokalizacji");
+            throw new OperationNotAllowedException("Telefon już znajduje się w tej lokalizacji");
         }
 
         this.location = destination;
@@ -261,7 +262,7 @@ public class PhoneStock {
 
     public void handover(String comment, String price) {
         if (this.status != Status.DOSTĘPNY) {
-            throw new IllegalStateException(
+            throw new OperationNotAllowedException(
                 "Phone cannot be handed over in status: " + status
             );
         }

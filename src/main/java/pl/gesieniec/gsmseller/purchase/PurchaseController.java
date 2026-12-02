@@ -1,5 +1,11 @@
 package pl.gesieniec.gsmseller.purchase;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -28,12 +34,6 @@ public class PurchaseController {
     private final PurchaseService purchaseService;
     private final CloudflareImagesService cloudflareImagesService;
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleIllegalArgumentException(IllegalArgumentException e) {
-        return e.getMessage();
-    }
-
     @GetMapping
     public Page<PurchaseResponse> getPurchases(
             @RequestParam(required = false, defaultValue = "all") String statusGroup,
@@ -47,7 +47,7 @@ public class PurchaseController {
     @PostMapping("/{technicalId}/close")
     public void closePurchase(
             @PathVariable UUID technicalId,
-            @RequestBody ClosePurchaseRequest request,
+            @Valid @RequestBody ClosePurchaseRequest request,
             Principal principal
     ) {
         log.info("Closing purchase: {} with reason: {} and contacted: {}", technicalId, request.reason(), request.contactedCustomer());
@@ -57,7 +57,7 @@ public class PurchaseController {
     @PostMapping("/{technicalId}/price-agreed")
     public void agreePrice(
             @PathVariable UUID technicalId,
-            @RequestBody PriceRequest request,
+            @Valid @RequestBody PriceRequest request,
             Principal principal
     ) {
         purchaseService.agreePrice(technicalId, request.agreedPrice(), getAuthor(principal));
@@ -66,7 +66,7 @@ public class PurchaseController {
     @PostMapping("/{technicalId}/success")
     public void markPurchased(
             @PathVariable UUID technicalId,
-            @RequestBody PriceRequest request,
+            @Valid @RequestBody PriceRequest request,
             Principal principal
     ) {
         purchaseService.markPurchased(technicalId, request.agreedPrice(), getAuthor(principal));
@@ -75,7 +75,7 @@ public class PurchaseController {
     @PostMapping("/{technicalId}/comments")
     public void addComment(
             @PathVariable UUID technicalId,
-            @RequestBody CommentRequest request,
+            @Valid @RequestBody CommentRequest request,
             Principal principal
     ) {
         purchaseService.addComment(technicalId, getAuthor(principal), request.content());
@@ -102,7 +102,7 @@ public class PurchaseController {
         }
 
         if (photo.getData() == null) {
-            return ResponseEntity.notFound().build();
+            throw new pl.gesieniec.gsmseller.common.EntityNotFoundException("Zdjęcie zgłoszenia skupu jest niedostępne.");
         }
 
         return ResponseEntity.ok()
@@ -140,11 +140,11 @@ public class PurchaseController {
         return principal != null ? principal.getName() : "unknown";
     }
 
-    public record ClosePurchaseRequest(String reason, boolean contactedCustomer) {}
+    public record ClosePurchaseRequest(@NotBlank(message = "Uzupełnij wymagane pole.") @Size(max = 255, message = "Maksymalnie 255 znaków.") String reason, boolean contactedCustomer) {}
 
-    public record PriceRequest(BigDecimal agreedPrice) {}
+    public record PriceRequest(@NotNull(message = "Uzupełnij wymagane pole.") @DecimalMin(value = "0.01", message = "Podaj kwotę większą od zera.") @Digits(integer = 36, fraction = 2, message = "Podaj kwotę z maksymalnie dwoma miejscami po przecinku.") BigDecimal agreedPrice) {}
 
-    public record CommentRequest(String content) {}
+    public record CommentRequest(@NotBlank(message = "Uzupełnij wymagane pole.") String content) {}
 
     public record PurchaseResponse(
             UUID technicalId,

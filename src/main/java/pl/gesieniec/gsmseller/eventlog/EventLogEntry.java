@@ -22,7 +22,8 @@ import lombok.NoArgsConstructor;
     @Index(name = "idx_event_log_occurred_at", columnList = "occurredAt"),
     @Index(name = "idx_event_log_type", columnList = "eventType"),
     @Index(name = "idx_event_log_actor", columnList = "actorUsername"),
-    @Index(name = "idx_event_log_imei", columnList = "imei")
+    @Index(name = "idx_event_log_imei", columnList = "imei"),
+    @Index(name = "idx_event_log_error_ref", columnList = "errorReference")
 })
 public class EventLogEntry {
 
@@ -53,6 +54,10 @@ public class EventLogEntry {
     @Column(nullable = false, length = 500)
     private String requestPath;
 
+    private Integer httpStatus;
+
+    private UUID errorReference;
+
     @Column(length = 1000)
     private String details;
 
@@ -68,6 +73,13 @@ public class EventLogEntry {
     /** Technical identifier of the affected resource, when the event has one. */
     @Column(name = "resource_technical_id")
     private UUID resourceTechnicalId;
+
+    static EventLogEntry failure(UUID id, int status, EventLogRecordedEvent event) {
+        EventLogEntry entry = new EventLogEntry(event);
+        entry.errorReference = id;
+        entry.httpStatus = status;
+        return entry;
+    }
 
     EventLogEntry(EventLogRecordedEvent event) {
         this.occurredAt = event.occurredAt();

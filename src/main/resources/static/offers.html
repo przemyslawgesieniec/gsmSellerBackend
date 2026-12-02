@@ -251,6 +251,8 @@
             border-bottom: 2px solid #26a69a !important;
         }
     </style>
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 
@@ -279,11 +281,11 @@
                 </div>
                 <div class="card-content offer-form-body hide" id="offerFormBody">
                     <form id="offerForm">
-                        <input type="hidden" id="editTechnicalId">
+                        <input type="hidden" id="editTechnicalId" value="">
                         <div class="row">
                             <!-- Wybór telefonu -->
                             <div class="input-field col s12" id="phoneSelectWrapper">
-                                <select id="phoneSelect" placeholder="Wyszukaj telefon po modelu, nazwie lub IMEI..."></select>
+                                <select id="phoneSelect" placeholder="Wyszukaj telefon po modelu, nazwie lub IMEI..." data-api-field="phoneStockTechnicalId" data-required-if="#editTechnicalId[value=&quot;&quot;]"></select>
                                 <label class="active">Wybierz telefon z magazynu</label>
                             </div>
                             <div class="col s12 mb-2 hide" id="selectedPhoneInfo">
@@ -303,7 +305,7 @@
                                 <div class="file-field input-field">
                                     <div class="btn blue">
                                         <span>Wybierz pliki</span>
-                                        <input type="file" id="photoFiles" multiple accept="image/*">
+                                        <input type="file" id="photoFiles" multiple accept="image/*" data-api-field="photoFiles">
                                     </div>
                                     <div class="file-path-wrapper">
                                         <input class="file-path validate" type="text" placeholder="Prześlij jedno lub więcej zdjęć">

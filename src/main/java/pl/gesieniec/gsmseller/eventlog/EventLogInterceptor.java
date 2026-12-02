@@ -53,26 +53,26 @@ public class EventLogInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
-        if (!isStateChanging(request.getMethod())) {
+        if (!isStateChanging(request.getMethod()) || ex != null || response.getStatus() >= 400
+            || EndpointFailureRecorder.wasRecorded(request)) {
             return;
         }
 
         String path = request.getRequestURI();
-        EventLogOutcome outcome = ex == null && response.getStatus() < 400 ? EventLogOutcome.SUCCESS : EventLogOutcome.FAILURE;
         UUID resourceTechnicalId = resolveResourceTechnicalId(request, response, path);
         EventLogType eventType = eventLogTypeResolver.resolve(request.getMethod(), path);
-        if (outcome == EventLogOutcome.SUCCESS && HttpMethod.DELETE.matches(request.getMethod())
+        if (HttpMethod.DELETE.matches(request.getMethod())
             && REPAIR_DELETE_PATH.matcher(path).matches()) {
             return; // The deletion and its snapshot were recorded in the same transaction.
         }
         eventLogPublisher.publish(
             eventType,
-            outcome,
+            EventLogOutcome.SUCCESS,
             currentUsername(request),
             resolveImei(request, path, resourceTechnicalId),
             request.getMethod(),
             path,
-            detailsFor(eventType, outcome, request, resourceTechnicalId, response.getStatus()),
+            detailsFor(eventType, request, resourceTechnicalId, response.getStatus()),
             resourceTechnicalId
         );
     }
@@ -89,12 +89,11 @@ public class EventLogInterceptor implements HandlerInterceptor {
 
     private String detailsFor(
         EventLogType eventType,
-        EventLogOutcome outcome,
         HttpServletRequest request,
         UUID resourceTechnicalId,
         int status
     ) {
-        if (eventType != EventLogType.PHONE_UPDATED || outcome != EventLogOutcome.SUCCESS || resourceTechnicalId == null) {
+        if (eventType != EventLogType.PHONE_UPDATED || resourceTechnicalId == null) {
             return "HTTP " + status;
         }
 

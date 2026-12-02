@@ -11,7 +11,9 @@
   <link href="assets/vendor/tom-select.css" rel="stylesheet"/>
   <link href="assets/vendor/flatpickr.css" rel="stylesheet"/>
   <link href="assets/css/workspace.css" rel="stylesheet"/>
- </head>
+   <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
+</head>
  <body data-page="login">
   <main class="auth-layout" id="main-content">
    <section class="auth-brand">
@@ -101,23 +103,23 @@
      <label for="regEmail">
       Email
      </label>
-     <input id="regEmail" type="email"/>
+     <input id="regEmail" type="email" maxlength="255" required="" data-api-field="email" data-api-route="/api/v1/auth/register"/>
     </div>
     <div class="field">
      <label for="regPass1">
       Hasło
      </label>
-     <input id="regPass1" type="password"/>
+     <input id="regPass1" type="password" required="" maxlength="72" data-api-field="password" data-api-route="/api/v1/auth/register"/>
     </div>
     <div class="field">
      <label for="regPass2">
       Powtórz hasło
      </label>
-     <input id="regPass2" type="password"/>
+     <input id="regPass2" type="password" required="" maxlength="72" data-matches="regPass1" data-api-field="confirmPassword" data-api-route="/api/v1/auth/register"/>
     </div>
    </div>
    <div class="dialog-footer">
-    <button class="button blue" id="registerBtn">
+    <button class="button blue" id="registerBtn" data-validate="#regEmail, #regPass1, #regPass2">
      Zarejestruj
     </button>
    </div>
@@ -131,23 +133,23 @@
      <label for="resetEmail">
       Email (login)
      </label>
-     <input id="resetEmail" required="" type="email"/>
+     <input id="resetEmail" required="" type="email" maxlength="255" data-api-field="email" data-api-route="/api/v1/auth/reset-password"/>
     </div>
     <div class="field">
      <label for="resetPass1">
       Nowe hasło
      </label>
-     <input id="resetPass1" required="" type="password"/>
+     <input id="resetPass1" required="" type="password" maxlength="72" data-api-field="password" data-api-route="/api/v1/auth/reset-password"/>
     </div>
     <div class="field">
      <label for="resetPass2">
       Powtórz nowe hasło
      </label>
-     <input id="resetPass2" required="" type="password"/>
+     <input id="resetPass2" required="" type="password" maxlength="72" data-matches="resetPass1" data-api-field="confirmPassword" data-api-route="/api/v1/auth/reset-password"/>
     </div>
    </div>
    <div class="dialog-footer">
-    <button class="button blue" id="resetPasswordBtn">
+    <button class="button blue" id="resetPasswordBtn" data-validate="#resetEmail, #resetPass1, #resetPass2">
      Resetuj hasło
     </button>
    </div>

@@ -129,7 +129,8 @@ public class ReceiptService {
             items,
             seller,
             new DateAndPlace(userByUsername
-                .map(e -> e.getLocation().getCity())
+                .map(User::getLocation)
+                .map(pl.gesieniec.gsmseller.location.LocationEntity::getCity)
                 .orElse("Stryków"),
                 sellDate, sellDate),
             username,

@@ -1931,8 +1931,7 @@ document.getElementById("confirmDeletePhoneBtn")
         })
             .then(resp => {
                 if (!resp.ok) {
-                    console.log("DELETE resp not ok: " + resp)
-                    return resp.text().then(t => { throw new Error(t); });
+                    return;
                 }
 
                 M.toast({
@@ -2179,7 +2178,7 @@ document.getElementById("confirmMovePhoneBtn").addEventListener("click", async (
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ locationTechnicalId })
         });
-        if (!response.ok) throw new Error(await response.text() || "Nie udało się przenieść telefonu");
+        if (!response.ok) return;
 
         M.Modal.getInstance(document.getElementById("movePhoneModal")).close();
         M.toast({ html: "Telefon został przeniesiony do wybranej lokalizacji", classes: "green" });
@@ -2267,14 +2266,10 @@ document.getElementById("confirmReservationBtn")
             if (response.ok) {
                 M.toast({ html: "Zarezerwowano pomyślnie", classes: "green" });
                 refreshStockListPreservingState();
-            } else {
-                const err = await response.text();
-                M.toast({ html: `Błąd: ${err}`, classes: "red" });
+                M.Modal.getInstance(document.getElementById("reservationModal")).close();
             }
         } catch (e) {
             M.toast({ html: "Błąd połączenia", classes: "red" });
-        } finally {
-            M.Modal.getInstance(document.getElementById("reservationModal")).close();
         }
     });
 
@@ -2308,9 +2303,6 @@ async function cancelReservation(technicalId) {
         if (response.ok) {
             M.toast({ html: "Rezerwacja została usunięta", classes: "green" });
             refreshStockListPreservingState();
-        } else {
-            const err = await response.text();
-            M.toast({ html: `Błąd: ${err}`, classes: "red" });
         }
     } catch (e) {
         M.toast({ html: "Błąd połączenia", classes: "red" });

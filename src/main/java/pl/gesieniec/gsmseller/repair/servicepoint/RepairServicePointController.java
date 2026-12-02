@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.repair.servicepoint;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +23,7 @@ public class RepairServicePointController {
     }
 
     @PostMapping
-    public RepairServicePointDto create(@RequestBody RepairServicePointDto dto) {
+    public RepairServicePointDto create(@Valid @RequestBody RepairServicePointDto dto) {
         return service.create(dto.name());
     }
 }

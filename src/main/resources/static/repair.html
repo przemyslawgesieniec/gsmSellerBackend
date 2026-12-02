@@ -154,6 +154,8 @@
       font-size: 18px;
     }
   </style>
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 
@@ -266,16 +268,16 @@
           <div id="newClientFields" style="display: none;">
             <div id="clientNameSurnameFields">
               <div class="input-field col s12 m4">
-                <input id="clientName" type="text">
+                <input id="clientName" type="text" maxlength="255" data-api-field="clientName">
                 <label for="clientName">Imię *</label>
               </div>
               <div class="input-field col s12 m4">
-                <input id="clientSurname" type="text">
+                <input id="clientSurname" type="text" maxlength="255" data-api-field="clientSurname">
                 <label for="clientSurname">Nazwisko *</label>
               </div>
             </div>
             <div class="input-field col s12 m4">
-              <input id="clientPhone" type="text">
+              <input id="clientPhone" type="text" maxlength="255" data-api-field="clientPhoneNumber">
               <label for="clientPhone">Numer telefonu *</label>
             </div>
             <div class="col s12">
@@ -315,19 +317,19 @@
           </select>
         </div>
         <div class="input-field col s12 m6">
-          <input id="repairManufacturer" type="text">
+          <input id="repairManufacturer" type="text" maxlength="255" data-api-field="manufacturer">
           <label for="repairManufacturer">Producent</label>
         </div>
         <div class="input-field col s12 m6">
-          <input id="repairModel" type="text" required>
+          <input id="repairModel" type="text" required="" maxlength="255" data-api-field="model">
           <label for="repairModel">Model *</label>
         </div>
         <div class="input-field col s12 m6">
-          <input id="repairImei" type="text">
+          <input id="repairImei" type="text" maxlength="255" data-api-field="imei">
           <label for="repairImei">IMEI</label>
         </div>
         <div class="input-field col s12 m6">
-          <input id="repairColor" type="text">
+          <input id="repairColor" type="text" maxlength="255" data-api-field="color">
           <label for="repairColor">Kolor</label>
         </div>
         <div class="col s12 m6" id="repairLocationSection" style="display: none;">
@@ -342,19 +344,19 @@
       <div class="section-title blue-text text-darken-2">Sekcja 3 - Naprawa</div>
       <div class="row card-panel grey lighten-5" style="box-shadow: none; border: 1px solid #ddd;">
         <div class="input-field col s12 m6">
-          <textarea id="repairProblemDescription" class="materialize-textarea"></textarea>
+          <textarea id="repairProblemDescription" class="materialize-textarea" maxlength="255" data-api-field="problemDescription"></textarea>
           <label for="repairProblemDescription">Opis problemu</label>
         </div>
         <div class="input-field col s12 m4">
-          <textarea id="repairDeviceCondition" class="materialize-textarea"></textarea>
+          <textarea id="repairDeviceCondition" class="materialize-textarea" maxlength="255" data-api-field="deviceCondition"></textarea>
           <label for="repairDeviceCondition">Stan telefonu</label>
         </div>
         <div class="input-field col s12 m2">
-          <input id="repairLockCode" type="text">
+          <input id="repairLockCode" type="text" maxlength="255" data-api-field="lockCode">
           <label for="repairLockCode">Kod blokady telefonu</label>
         </div>
         <div class="input-field col s12 m12">
-          <textarea id="repairRemarks" class="materialize-textarea"></textarea>
+          <textarea id="repairRemarks" class="materialize-textarea" maxlength="255" data-api-field="remarks"></textarea>
           <label for="repairRemarks">Uwagi</label>
         </div>
         <div class="col s12 m6">
@@ -373,7 +375,7 @@
           </div>
           <div id="repairNewServicePointFields" style="display: none;">
             <div class="input-field">
-              <input id="repairNewServicePointName" type="text">
+              <input id="repairNewServicePointName" type="text" maxlength="255" data-api-field="servicePointName">
               <label for="repairNewServicePointName">Nazwa nowego punktu serwisowego *</label>
             </div>
             <button type="button" class="btn-small grey" id="cancelNewRepairServicePoint">Wróć do wyszukiwania</button>
@@ -420,17 +422,17 @@
           <label for="repairEstimatedRepairDate" class="active">Szacowana data naprawy</label>
         </div>
         <div class="input-field col s12 m3">
-          <input id="repairEstimatedCost" type="number" step="0.01">
+          <input id="repairEstimatedCost" type="number" step="0.01" min="0" data-api-field="estimatedCost">
           <label for="repairEstimatedCost">Szacowany koszt naprawy</label>
         </div>
         <div class="input-field col s12 m3">
-          <input id="repairAdvancePayment" type="number" step="0.01">
+          <input id="repairAdvancePayment" type="number" step="0.01" min="0" data-api-field="advancePayment">
           <label for="repairAdvancePayment">Kwota przyjętej zaliczki</label>
         </div>
         
         <div id="repairFinalPriceWrapper" style="display: none;">
             <div class="input-field col s12 m6">
-              <input id="repairPrice" type="number" step="0.01">
+              <input id="repairPrice" type="number" step="0.01" min="0" data-api-field="price">
               <label for="repairPrice">Ostateczna cena naprawy</label>
             </div>
         </div>
@@ -438,7 +440,7 @@
         <!-- Legacy fields for shop repairs -->
         <div id="shopRepairFields" style="display: none;">
             <div class="input-field col s12 m6">
-              <input id="repairPurchasePrice" type="number" step="0.01">
+              <input id="repairPurchasePrice" type="number" step="0.01" min="0" data-api-field="purchasePrice">
               <label for="repairPurchasePrice">Cena zakupu / przyjęcia</label>
             </div>
         </div>
@@ -453,11 +455,11 @@
             </div>
             <div class="input-field col s12">
               <i class="material-icons prefix">comment</i>
-              <textarea id="newRepairNoteContent" class="materialize-textarea"></textarea>
+              <textarea id="newRepairNoteContent" class="materialize-textarea" required="" data-api-field="content"></textarea>
               <label for="newRepairNoteContent">Dodaj nową notatkę...</label>
             </div>
             <div class="col s12 right-align">
-              <button type="button" class="btn purple darken-2 waves-effect waves-light" id="btnAddRepairNote">
+              <button type="button" class="btn purple darken-2 waves-effect waves-light" id="btnAddRepairNote" data-validate="#newRepairNoteContent">
                 <i class="material-icons left">add</i>Dodaj notatkę
               </button>
             </div>
@@ -470,7 +472,7 @@
     <button class="btn-flat modal-close waves-effect waves-red">Anuluj</button>
     <button class="btn orange darken-2 waves-effect waves-light" id="editRepairBtn" style="display: none;">Edytuj</button>
     <button type="button" class="btn red darken-2" id="deleteRepairBtn" hidden style="display: none">Usuń</button>
-    <button class="btn blue darken-2 waves-effect waves-light" id="saveRepairBtn">Zapisz</button>
+    <button class="btn blue darken-2 waves-effect waves-light" id="saveRepairBtn" data-validate="#repairForm input:not([type=hidden], #clientName, #clientSurname, #clientPhone), #repairForm select, #repairForm textarea:not(#newRepairNoteContent)">Zapisz</button>
   </div>
 </div>
 
@@ -486,16 +488,16 @@
           <label for="restorePurchasePrice" class="active">Cena zakupu</label>
         </div>
         <div class="input-field col s12 m4">
-          <input id="restoreRepairPrice" type="number" step="0.01">
+          <input id="restoreRepairPrice" type="number" step="0.01" min="0" data-api-field="repairPrice">
           <label for="restoreRepairPrice">Koszt naprawy</label>
         </div>
         <div class="input-field col s12 m4">
-          <input id="restoreSellingPrice" type="number" step="0.01">
+          <input id="restoreSellingPrice" type="number" step="0.01" min="0" data-api-field="sellingPrice">
           <label for="restoreSellingPrice">Ostateczna cena sprzedaży</label>
         </div>
         <div class="col s12">
           <label>Lokalizacja</label>
-          <select id="restoreLocation" class="browser-default">
+          <select id="restoreLocation" class="browser-default" required="" data-api-field="locationTechnicalId">
             <option value="" disabled selected>Wybierz lokalizację</option>
           </select>
         </div>
@@ -504,7 +506,7 @@
   </div>
   <div class="modal-footer">
     <button class="btn-flat modal-close waves-effect waves-red">Anuluj</button>
-    <button class="btn green darken-2 waves-effect waves-light" id="confirmRestoreBtn">Zatwierdź</button>
+    <button class="btn green darken-2 waves-effect waves-light" id="confirmRestoreBtn" data-validate="#restoreLocation, #restoreRepairPrice, #restoreSellingPrice">Zatwierdź</button>
   </div>
 </div>
 
@@ -531,7 +533,7 @@
         </div>
         <div id="statusNewServicePointFields" style="display: none;">
           <div class="input-field">
-            <input id="statusNewServicePointName" type="text">
+            <input id="statusNewServicePointName" type="text" maxlength="255" data-api-field="servicePointName">
             <label for="statusNewServicePointName">Nazwa nowego punktu serwisowego *</label>
           </div>
           <button type="button" class="btn-small grey" id="cancelNewStatusServicePoint">Wróć do wyszukiwania</button>
@@ -573,11 +575,11 @@
     <div id="diagnosticCostSection" style="display: none;">
       <div class="row">
         <div class="input-field col s12 m6">
-          <input id="diagnosticCost" type="number" step="0.01" value="70">
+          <input id="diagnosticCost" type="number" step="0.01" value="70" min="0">
           <label for="diagnosticCost" class="active">Koszt diagnostyki (zł)</label>
         </div>
         <div class="input-field col s12 m6">
-          <textarea id="repairDescriptionDiagnostic" class="materialize-textarea"></textarea>
+          <textarea id="repairDescriptionDiagnostic" class="materialize-textarea" maxlength="255" data-api-field="descriptionDiagnostic"></textarea>
           <label for="repairDescriptionDiagnostic">Opis naprawy (widoczny na pokwitowaniu)</label>
         </div>
       </div>
@@ -597,17 +599,17 @@
       </div>
       <div class="row">
         <div class="input-field col s12 m6" id="finalRealCostWrapper">
-          <input id="finalRealCost" type="number" step="0.01">
+          <input id="finalRealCost" type="number" step="0.01" min="0">
           <label for="finalRealCost">Realny koszt naprawy (koszt części itp.)</label>
         </div>
         <div class="input-field col s12 m6" id="finalCustomerPriceWrapper">
-          <input id="finalCustomerPrice" type="number" step="0.01">
+          <input id="finalCustomerPrice" type="number" step="0.01" min="0">
           <label for="finalCustomerPrice">Cena dla klienta (suma)</label>
         </div>
       </div>
       <div class="row">
         <div class="input-field col s12">
-          <textarea id="repairDescriptionFinished" class="materialize-textarea"></textarea>
+          <textarea id="repairDescriptionFinished" class="materialize-textarea" maxlength="255" data-api-field="descriptionFinished"></textarea>
           <label for="repairDescriptionFinished">Opis naprawy (widoczny na pokwitowaniu)</label>
         </div>
       </div>
@@ -616,7 +618,7 @@
   </div>
   <div class="modal-footer">
     <button class="btn-flat waves-effect" onclick="cancelStatusSelection()">Anuluj</button>
-    <button class="btn blue darken-2 waves-effect waves-light" id="btnConfirmFinalizeStatus">Zatwierdź</button>
+    <button class="btn blue darken-2 waves-effect waves-light" id="btnConfirmFinalizeStatus" data-validate="#diagnosticCost, #repairDescriptionDiagnostic, #finalRealCost, #finalCustomerPrice, #repairDescriptionFinished">Zatwierdź</button>
   </div>
 </div>
 
@@ -646,7 +648,7 @@
     <h5 id="deleteRepairTitle">Trwale usunąć naprawę?</h5>
     <p id="deleteRepairWarning"><strong>Tej operacji nie można cofnąć.</strong> Naprawa i jej notatki zostaną trwale usunięte.</p>
     <label for="deleteRepairRma">Przepisz numer RMA <strong id="deleteRepairExpectedRma"></strong></label>
-    <input id="deleteRepairRma" type="text" required spellcheck="false" autocapitalize="off" autofocus>
+    <input id="deleteRepairRma" type="text" required="" spellcheck="false" autocapitalize="off" autofocus maxlength="255" data-api-field="rma">
     <p id="deleteRepairError" role="alert" hidden></p>
     <button type="button" id="cancelDeleteRepairBtn" class="btn-flat">Anuluj</button>
     <button type="submit" id="confirmDeleteRepairBtn" class="btn red darken-2" disabled>Usuń trwale</button>

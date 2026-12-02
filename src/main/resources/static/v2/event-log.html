@@ -7,6 +7,8 @@
   <title>Dziennik zdarzeń · Teleakcesoria</title>
   <link href="/favicon.ico" rel="icon"/>
   <link href="assets/css/workspace.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body data-page="event-log">
   <a class="skip-link" href="#main-content">Przejdź do treści</a>
@@ -52,6 +54,11 @@
           <div class="field">
             <label for="eventTo">Do</label>
             <input id="eventTo" name="to" type="datetime-local"/>
+          </div>
+          <div class="field">
+            <label for="eventErrorId">Identyfikator błędu</label>
+            <input id="eventErrorId" name="errorId" type="text" maxlength="36" spellcheck="false"
+                   pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"/>
           </div>
           <div class="event-log-filter-action">
             <button class="button" type="submit"><i class="ui-icon">search</i>Szukaj</button>

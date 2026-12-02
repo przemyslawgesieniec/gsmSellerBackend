@@ -1,6 +1,8 @@
 package pl.gesieniec.gsmseller.eventlog;
 
 import java.time.Instant;
+import java.util.UUID;
+import org.springframework.web.bind.annotation.PathVariable;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +31,19 @@ public class EventLogController {
         @RequestParam(required = false) EventLogType eventType,
         @RequestParam(required = false) String imei,
         @RequestParam(required = false) String actorUsername,
+        @RequestParam(required = false) UUID errorId,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
         @PageableDefault(sort = "occurredAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         AdminAccess.requireAdmin();
-        return eventLogService.search(eventType, imei, actorUsername, from, to, pageable);
+        return eventLogService.search(eventType, imei, actorUsername, errorId, from, to, pageable);
+    }
+
+    @GetMapping("/{eventId}/error")
+    public EventLogService.ErrorDetails errorDetails(@PathVariable UUID eventId) {
+        AdminAccess.requireAdmin();
+        return eventLogService.readErrorDetails(eventId);
     }
 
     @GetMapping("/types")

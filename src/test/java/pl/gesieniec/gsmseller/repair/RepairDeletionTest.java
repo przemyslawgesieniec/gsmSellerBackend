@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.gesieniec.gsmseller.configuration.GlobalExceptionHandler;
 import pl.gesieniec.gsmseller.eventlog.EventLogRepository;
 import pl.gesieniec.gsmseller.eventlog.EventLogService;
+import pl.gesieniec.gsmseller.eventlog.EndpointFailureRecorder;
+import pl.gesieniec.gsmseller.eventlog.EventLogTypeResolver;
 import pl.gesieniec.gsmseller.repair.client.RepairClient;
 import pl.gesieniec.gsmseller.repair.client.RepairClientRepository;
 import pl.gesieniec.gsmseller.repair.servicepoint.RepairServicePoint;
@@ -35,7 +37,7 @@ import pl.gesieniec.gsmseller.user.User;
 import pl.gesieniec.gsmseller.user.UserRepository;
 
 @DataJpaTest(showSql = false, properties = "spring.jpa.hibernate.ddl-auto=create-drop")
-@Import({RepairService.class, EventLogService.class})
+@Import({RepairService.class, EventLogService.class, EndpointFailureRecorder.class, EventLogTypeResolver.class})
 @ImportAutoConfiguration(JacksonAutoConfiguration.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class RepairDeletionTest {
@@ -49,6 +51,7 @@ class RepairDeletionTest {
     @Autowired UserRepository users;
     @Autowired ObjectMapper objectMapper;
     @Autowired JdbcTemplate jdbc;
+    @Autowired EndpointFailureRecorder failures;
 
     @MockitoBean RepairMapper mapper;
     @MockitoBean RepairPdfService pdfService;
@@ -64,7 +67,7 @@ class RepairDeletionTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.standaloneSetup(new RepairController(service))
-            .setControllerAdvice(new GlobalExceptionHandler())
+            .setControllerAdvice(new GlobalExceptionHandler(failures))
             .build();
         RepairClient client = clients.save(RepairClient.create("Jan", "Testowy", "600000000"));
         RepairServicePoint point = servicePoints.save(RepairServicePoint.create("Serwis " + UUID.randomUUID()));
@@ -91,6 +94,28 @@ class RepairDeletionTest {
     void rejectsMissingAndIncorrectRma() throws Exception {
         request(null).andExpect(status().isBadRequest());
         request(repair.getBusinessId().toLowerCase(java.util.Locale.ROOT)).andExpect(status().isBadRequest());
+        assertRepairIntact();
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void invalidRmaCreatesOneAuditEntryWithTraceAndCorrelationId() throws Exception {
+        var response = request("invalid-rma").andExpect(status().isBadRequest()).andReturn().getResponse();
+        UUID correlationId = UUID.fromString(response.getHeader("X-Error-Id"));
+        assertThat(objectMapper.readTree(response.getContentAsString()).path("errorId").asText())
+            .isEqualTo(correlationId.toString());
+        assertThat(response.getContentAsString()).doesNotContain("stackTrace");
+        var events = audit.findAll().stream().filter(entry -> correlationId.equals(entry.getErrorReference())).toList();
+        assertThat(events).singleElement().satisfies(entry -> {
+            assertThat(entry.getHttpStatus()).isEqualTo(400);
+            assertThat(entry.getDetails()).contains("Numer RMA jest nieprawidłowy");
+            String trace = jdbc.queryForObject("select stack_trace from system_error_log where event_id = ?",
+                String.class, entry.getId());
+            assertThat(trace).contains("ResponseStatusException", "RepairService.deleteRepair").doesNotContain("invalid-rma");
+            jdbc.update("delete from event_log where id = ?", entry.getId());
+            assertThat(jdbc.queryForObject("select count(*) from system_error_log where event_id = ?", Integer.class, entry.getId()))
+                .isZero();
+        });
         assertRepairIntact();
     }
 

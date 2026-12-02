@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.repair;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +20,10 @@ public class RepairNoteController {
     @PostMapping
     public RepairNoteDto addNote(
             @PathVariable UUID technicalId,
-            @RequestBody String content,
+            @RequestBody @NotBlank(message = "Uzupełnij wymagane pole.") String content,
             Principal principal
     ) {
-        log.info("Dodawanie notatki do naprawy {}: {}", technicalId, content);
+        log.info("Dodawanie notatki do naprawy {}", technicalId);
         return service.addNote(technicalId, content, principal.getName());
     }
 

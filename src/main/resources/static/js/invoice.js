@@ -144,7 +144,7 @@ function addManualInvoiceItem() {
     row.innerHTML = `
         <div class="row">
             <div class="input-field col s12 m8">
-                <input id="manual-description-${id}" class="manual-description" type="text" required>
+                <input id="manual-description-${id}" class="manual-description" type="text" maxlength="255" required>
                 <label for="manual-description-${id}">Opis pozycji</label>
             </div>
             <div class="input-field col s12 m4">
@@ -237,7 +237,7 @@ async function saveAndPrint() {
             body: JSON.stringify(payload)
         });
 
-        if (!res.ok || res.redirected) throw new Error();
+        if (!res.ok) return;
 
         const receiptUuid = await res.json();
         M.toast({ html: "Dokument zapisany", classes: "green" });

@@ -1,5 +1,8 @@
 package pl.gesieniec.gsmseller.user;
 
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
+import pl.gesieniec.gsmseller.common.InvalidFieldsException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +28,7 @@ public class UserService {
 
         log.info(username);
         User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
 
         if (technicalId == null) {
             user.setLocation(null);
@@ -48,17 +51,17 @@ public class UserService {
         }
 
         User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
         user.setFontSizeLevel(level);
     }
 
     public void register(RegisterRequest req) {
         if (!req.password().equals(req.confirmPassword())) {
-            throw new IllegalArgumentException("Passwords do not match");
+            throw new InvalidFieldsException("confirmPassword", "Hasła muszą być identyczne.");
         }
 
         if (userRepository.existsByUsername(req.email())) {
-            throw new IllegalStateException("User exists");
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Konto o tym adresie e-mail już istnieje.");
         }
 
         User user = new User(
@@ -73,7 +76,7 @@ public class UserService {
 
     public void activateUser(Long id) {
         User user = userRepository.findById(id)
-            .orElseThrow();
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
 
         user.setStatus(UserStatus.ACTIVE);
         userRepository.save(user);
@@ -86,11 +89,11 @@ public class UserService {
         log.info("Hasło użytkownika {} jest resetowane...", req.email());
 
         if (!req.password().equals(req.confirmPassword())) {
-            throw new IllegalArgumentException("Hasła nie są takie same");
+            throw new InvalidFieldsException("confirmPassword", "Hasła muszą być identyczne.");
         }
 
         User user = userRepository.findByUsername(req.email())
-            .orElseThrow(() -> new IllegalStateException("Użytkownik nie istnieje"));
+            .orElseThrow(() -> new OperationNotAllowedException("Użytkownik nie istnieje"));
 
         user.setPassword(passwordEncoder.encode(req.password()));
         user.setStatus(UserStatus.INACTIVE);
@@ -116,7 +119,7 @@ public class UserService {
 
     @Transactional
     public void setUserActive(Long id, boolean active) {
-        User user = userRepository.findById(id).orElseThrow();
+        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
 
         if (active) {
             user.activate();
@@ -128,7 +131,7 @@ public class UserService {
 
     @Transactional
     public void setDynamicLocation(Long id, boolean enabled) {
-        User user = userRepository.findById(id).orElseThrow();
+        User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
 
         if (enabled) {
             user.enableDynamicLocation();

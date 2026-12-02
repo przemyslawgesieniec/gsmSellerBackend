@@ -299,9 +299,6 @@ async function unarchiveRepair(technicalId) {
         if (response.ok) {
             M.toast({html: 'Naprawa została przywrócona', classes: 'green'});
             loadHistory();
-        } else {
-            const error = await response.text();
-            M.toast({html: 'Błąd: ' + error, classes: 'red'});
         }
     } catch (error) {
         console.error('Error unarchiving repair:', error);

@@ -7,6 +7,8 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 <div id="navbar"></div>
@@ -144,15 +146,15 @@
                     <div class="purchase-actions-grid">
                         <div class="purchase-success-actions">
                             <div class="input-field purchase-price-field">
-                                <input id="agreedPriceInput" type="number" min="0.01" step="0.01">
+                                <input id="agreedPriceInput" type="number" min="0.01" step="0.01" required="" data-api-field="agreedPrice">
                                 <label for="agreedPriceInput">Ustalona kwota</label>
                             </div>
                             <div class="purchase-action-buttons">
-                                <button class="btn-small blue darken-2" id="saveAgreedPriceBtn">
+                                <button class="btn-small blue darken-2" id="saveAgreedPriceBtn" data-validate="#agreedPriceInput">
                                     <i class="material-icons left">price_check</i>
                                     Cena ustalona
                                 </button>
-                                <button class="btn-small green darken-2" id="markPurchasedBtn">
+                                <button class="btn-small green darken-2" id="markPurchasedBtn" data-validate="#agreedPriceInput">
                                     <i class="material-icons left">check_circle</i>
                                     Skup udany
                                 </button>
@@ -160,7 +162,7 @@
                         </div>
                         <div class="purchase-failure-actions">
                             <div class="input-field purchase-failure-reason">
-                                <textarea id="closureReasonInput" class="materialize-textarea"></textarea>
+                                <textarea id="closureReasonInput" class="materialize-textarea" maxlength="255" required="" data-api-field="reason"></textarea>
                                 <label for="closureReasonInput">Powód zamknięcia bez skupu</label>
                             </div>
                             <div class="purchase-close-row">
@@ -168,7 +170,7 @@
                                     <input type="checkbox" id="contactedCustomerInput">
                                     <span>Klient został poinformowany</span>
                                 </label>
-                                <button class="btn-small red darken-2" id="closeFailedBtn">
+                                <button class="btn-small red darken-2" id="closeFailedBtn" data-validate="#closureReasonInput">
                                     <i class="material-icons left">cancel</i>
                                     Zamknij niepowodzeniem
                                 </button>
@@ -186,10 +188,10 @@
                     <div id="purchaseComments" class="purchase-comments"></div>
                     <div class="purchase-comment-form">
                         <div class="input-field">
-                            <textarea id="newCommentInput" class="materialize-textarea"></textarea>
+                            <textarea id="newCommentInput" class="materialize-textarea" required="" data-api-field="content"></textarea>
                             <label for="newCommentInput">Dodaj komentarz</label>
                         </div>
-                        <button class="btn-small blue darken-2" id="addCommentBtn">
+                        <button class="btn-small blue darken-2" id="addCommentBtn" data-validate="#newCommentInput">
                             <i class="material-icons left">add_comment</i>
                             Dodaj komentarz
                         </button>

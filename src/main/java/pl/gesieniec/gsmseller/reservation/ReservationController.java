@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.reservation;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,7 +15,7 @@ public class ReservationController {
     private final ReservationService reservationService;
 
     @PostMapping
-    public void createReservation(@RequestBody ReservationRequest request) {
+    public void createReservation(@Valid @RequestBody ReservationRequest request) {
         reservationService.createReservation(request);
     }
 

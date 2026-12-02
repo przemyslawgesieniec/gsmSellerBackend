@@ -2,6 +2,7 @@ package pl.gesieniec.gsmseller.eventlog;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -14,6 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
 
 @Slf4j
 @Service
@@ -23,8 +25,31 @@ public class EventLogService {
     static final int RETENTION_DAYS = 30;
 
     private final EventLogRepository eventLogRepository;
-
     private final ObjectMapper objectMapper;
+    private final EntityManager entityManager;
+    private final EventLogTypeResolver typeResolver;
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordFailure(UUID reference, int status, String actor, String method, String requestUri,
+                              String path, String details, String stackTrace) {
+        EventLogType type = "/login".equals(path) ? EventLogType.AUTHENTICATION_FAILED : typeResolver.resolve(method, requestUri);
+        var event = new EventLogRecordedEvent(Instant.now(), type, EventLogOutcome.FAILURE,
+            EventLogPublisher.trim(actor, 255), null, EventLogPublisher.trim(method, 10),
+            EventLogPublisher.trim(path, 500), EventLogPublisher.trim(details, 1000), null);
+        EventLogEntry entry = eventLogRepository.save(EventLogEntry.failure(reference, status, event));
+        entityManager.persist(new SystemErrorEntry(entry, details, stackTrace));
+    }
+
+    @Transactional(readOnly = true)
+    public ErrorDetails readErrorDetails(UUID eventId) {
+        SystemErrorEntry error = entityManager.find(SystemErrorEntry.class, eventId);
+        if (error == null) {
+            throw new EntityNotFoundException("Szczegóły tego błędu są niedostępne.");
+        }
+        return new ErrorDetails(error.getDetails(), error.getStackTrace());
+    }
+
+    public record ErrorDetails(String details, String stackTrace) {}
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordRepairDeletion(String actor, UUID technicalId, String imei, String rma, Object snapshot) {
@@ -41,9 +66,9 @@ public class EventLogService {
 
     @Transactional(readOnly = true)
     public Page<EventLogDto> search(
-        EventLogType eventType, String imei, String actorUsername, Instant from, Instant to, Pageable pageable
+        EventLogType eventType, String imei, String actorUsername, UUID errorId, Instant from, Instant to, Pageable pageable
     ) {
-        return eventLogRepository.findAll(EventLogSpecifications.matches(eventType, imei, actorUsername, from, to), pageable)
+        return eventLogRepository.findAll(EventLogSpecifications.matches(eventType, imei, actorUsername, errorId, from, to), pageable)
             .map(EventLogDto::from);
     }
 

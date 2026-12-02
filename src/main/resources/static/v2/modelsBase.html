@@ -11,7 +11,9 @@
   <link href="assets/vendor/tom-select.css" rel="stylesheet"/>
   <link href="assets/vendor/flatpickr.css" rel="stylesheet"/>
   <link href="assets/css/workspace.css" rel="stylesheet"/>
- </head>
+   <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
+</head>
  <body data-page="modelsBase">
   <a class="skip-link" href="#main-content">
    Przejdź do treści
@@ -155,31 +157,31 @@
        <label for="brand">
         Marka
        </label>
-       <input id="brand" required="" type="text"/>
+       <input id="brand" required="" type="text" maxlength="255"/>
       </div>
       <div class="field grid-cell span-s-12 span-m-4">
        <label for="model">
         Model
        </label>
-       <input id="model" required="" type="text"/>
+       <input id="model" required="" type="text" maxlength="255"/>
       </div>
       <div class="field grid-cell span-s-12 span-m-4">
        <label for="screen">
         Ekran
        </label>
-       <input id="screen" type="text"/>
+       <input id="screen" type="text" maxlength="255"/>
       </div>
       <div class="field grid-cell span-s-12 span-m-4">
        <label for="screenResolution">
         Rozdzielczość
        </label>
-       <input id="screenResolution" type="text"/>
+       <input id="screenResolution" type="text" maxlength="255"/>
       </div>
       <div class="field grid-cell span-s-12 span-m-4">
        <label for="displayType">
         Rodzaj wyświetlacza
        </label>
-       <input id="displayType" type="text"/>
+       <input id="displayType" type="text" maxlength="255"/>
       </div>
       <div class="field grid-cell span-s-12 span-m-4">
        <label class="active" for="portType">
@@ -339,7 +341,7 @@
     <button class="button-quiet dialog-close">
      Anuluj
     </button>
-    <button class="button blue darken-2" id="saveModelBtn">
+    <button class="button blue darken-2" id="saveModelBtn" data-validate="#modelForm input:not([type=hidden]), #modelForm select">
      Zapisz
     </button>
    </div>

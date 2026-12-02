@@ -11,7 +11,9 @@
   <link href="assets/vendor/tom-select.css" rel="stylesheet"/>
   <link href="assets/vendor/flatpickr.css" rel="stylesheet"/>
   <link href="assets/css/workspace.css" rel="stylesheet"/>
- </head>
+   <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
+</head>
  <body data-page="offers">
   <a class="skip-link" href="#main-content">
    Przejdź do treści
@@ -57,13 +59,13 @@
        </div>
        <div class="panel-body offer-form-body hide" id="offerFormBody">
         <form id="offerForm">
-         <input id="editTechnicalId" type="hidden"/>
+         <input id="editTechnicalId" value="" type="hidden"/>
          <div class="form-grid">
           <div class="field grid-cell span-s-12" id="phoneSelectWrapper">
            <label class="active" for="phoneSelect">
             Wybierz telefon z magazynu
            </label>
-           <select id="phoneSelect" placeholder="Wyszukaj telefon po modelu, nazwie lub IMEI...">
+           <select id="phoneSelect" placeholder="Wyszukaj telefon po modelu, nazwie lub IMEI..." data-api-field="phoneStockTechnicalId" data-required-if="#editTechnicalId[value=&quot;&quot;]">
            </select>
           </div>
           <div class="grid-cell span-s-12 mb-2 hide" id="selectedPhoneInfo">
@@ -88,7 +90,7 @@
              <span>
               Wybierz pliki
              </span>
-             <input accept="image/*" id="photoFiles" multiple="" type="file"/>
+             <input accept="image/*" id="photoFiles" multiple="" type="file" data-api-field="photoFiles"/>
             </div>
             <div class="file-path-wrapper">
              <input class="file-path validate" placeholder="Prześlij jedno lub więcej zdjęć" type="text"/>

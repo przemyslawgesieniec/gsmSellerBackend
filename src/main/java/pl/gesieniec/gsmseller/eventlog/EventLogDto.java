@@ -14,13 +14,15 @@ public record EventLogDto(
     String requestPath,
     String details,
     UUID resourceTechnicalId,
+    Integer httpStatus,
+    UUID errorReference,
     String deletedRepairSnapshot
 ) {
     static EventLogDto from(EventLogEntry entry) {
         return new EventLogDto(
             entry.getId(), entry.getOccurredAt(), entry.getEventType(), entry.getOutcome(),
             entry.getActorUsername(), entry.getImei(), entry.getHttpMethod(), entry.getRequestPath(), entry.getDetails(),
-            entry.getResourceTechnicalId(), entry.getDeletedRepairSnapshot()
+            entry.getResourceTechnicalId(), entry.getHttpStatus(), entry.getErrorReference(), entry.getDeletedRepairSnapshot()
         );
     }
 }

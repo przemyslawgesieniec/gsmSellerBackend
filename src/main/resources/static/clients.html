@@ -32,6 +32,8 @@
       z-index: 100;
     }
   </style>
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 
@@ -111,17 +113,17 @@
       <input type="hidden" id="clientTechnicalId">
       <div class="row">
         <div class="input-field col s12 m6">
-          <input id="modalClientName" type="text" required>
+          <input id="modalClientName" type="text" required="" maxlength="255" data-api-field="name">
           <label for="modalClientName">Imię *</label>
         </div>
         <div class="input-field col s12 m6">
-          <input id="modalClientSurname" type="text" required>
+          <input id="modalClientSurname" type="text" required="" maxlength="255" data-api-field="surname">
           <label for="modalClientSurname">Nazwisko *</label>
         </div>
       </div>
       <div class="row">
         <div class="input-field col s12">
-          <input id="modalClientPhone" type="text" required>
+          <input id="modalClientPhone" type="text" required="" maxlength="255" data-api-field="phoneNumber">
           <label for="modalClientPhone">Numer telefonu *</label>
         </div>
       </div>
@@ -129,7 +131,7 @@
   </div>
   <div class="modal-footer">
     <button class="btn-flat modal-close waves-effect waves-red">Anuluj</button>
-    <button class="btn blue darken-2 waves-effect waves-light" id="btnSaveClient">Zapisz</button>
+    <button class="btn blue darken-2 waves-effect waves-light" id="btnSaveClient" data-validate="#modalClientName, #modalClientSurname, #modalClientPhone">Zapisz</button>
   </div>
 </div>
 

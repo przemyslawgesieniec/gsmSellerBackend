@@ -48,12 +48,12 @@ async function initReceiptEdit() {
             row.innerHTML = `
                 <div class="grid-cell span-s-12"><h6></h6></div>
                 <div class="field grid-cell span-s-12 span-m-6">
-                    <input id="amount-${index}" type="number" min="0" max="9999999999.99" step="0.01" required>
+                    <input id="amount-${index}" data-api-field="items[${index}].nettAmount" type="number" min="0" max="9999999999.99" step="0.01" required>
                     <label for="amount-${index}" class="active">Kwota sprzedaży netto (zł)</label>
                 </div>
                 <div class="grid-cell span-s-12 span-m-6">
                     <label for="vat-${index}">Stawka VAT</label>
-                    <select id="vat-${index}" class="native-select" required></select>
+                    <select id="vat-${index}" data-api-field="items[${index}].vatRate" class="native-select" required></select>
                 </div>`;
             row.querySelector('h6').textContent = `${index + 1}. ${item.name}`;
             row.querySelector('input').value = Number(item.nettAmount).toFixed(2);

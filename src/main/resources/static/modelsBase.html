@@ -9,6 +9,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link href="css/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 
@@ -89,23 +91,23 @@
             <input type="hidden" id="modelTechnicalId">
             <div class="row">
                 <div class="input-field col s12 m4">
-                    <input id="brand" type="text" required>
+                    <input id="brand" type="text" required="" maxlength="255">
                     <label for="brand">Marka</label>
                 </div>
                 <div class="input-field col s12 m4">
-                    <input id="model" type="text" required>
+                    <input id="model" type="text" required="" maxlength="255">
                     <label for="model">Model</label>
                 </div>
                 <div class="input-field col s12 m4">
-                    <input id="screen" type="text">
+                    <input id="screen" type="text" maxlength="255">
                     <label for="screen">Ekran</label>
                 </div>
                 <div class="input-field col s12 m4">
-                    <input id="screenResolution" type="text">
+                    <input id="screenResolution" type="text" maxlength="255">
                     <label for="screenResolution">Rozdzielczość</label>
                 </div>
                 <div class="input-field col s12 m4">
-                    <input id="displayType" type="text">
+                    <input id="displayType" type="text" maxlength="255">
                     <label for="displayType">Rodzaj wyświetlacza</label>
                 </div>
                 <div class="input-field col s12 m4">
@@ -219,7 +221,7 @@
     </div>
     <div class="modal-footer">
         <button class="btn-flat modal-close">Anuluj</button>
-        <button class="btn blue darken-2" id="saveModelBtn">Zapisz</button>
+        <button class="btn blue darken-2" id="saveModelBtn" data-validate="#modelForm input:not([type=hidden]), #modelForm select">Zapisz</button>
     </div>
 </div>
 

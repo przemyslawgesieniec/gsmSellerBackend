@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import pl.gesieniec.gsmseller.common.InvalidFieldsException;
+import pl.gesieniec.gsmseller.common.ItemType;
 import pl.gesieniec.gsmseller.receipt.entity.ReceiptEntity;
 import pl.gesieniec.gsmseller.receipt.model.Receipt;
 import pl.gesieniec.gsmseller.receipt.model.ReceiptCreateRequest;
@@ -46,7 +48,7 @@ public class ReceiptController {
     ) {
 
         if (principal == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No principal");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         String username = principal.getName();
@@ -65,13 +67,7 @@ public class ReceiptController {
 
         log.info("📄 [GET RECEIPT PDF] Wejście do endpointu z id={}", id);
 
-        byte[] pdf;
-        try {
-            pdf = receiptService.generateReceiptPdf(id);
-        } catch (Exception e) {
-            log.error("❌ [GET RECEIPT PDF] Błąd podczas generowania PDF dla id={}", id, e);
-            throw e;
-        }
+        byte[] pdf = receiptService.generateReceiptPdf(id);
 
         int size = (pdf != null) ? pdf.length : 0;
         log.info("📄 [GET RECEIPT PDF] Wygenerowano PDF dla id={}, rozmiar={} bajtów", id, size);
@@ -91,19 +87,18 @@ public class ReceiptController {
 
         if (principal == null) {
             log.warn("🧾 [CREATE RECEIPT] Brak principal – UNAUTHORIZED");
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No principal");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        for (int index = 0; index < request.getItems().size(); index++) {
+            var item = request.getItems().get(index);
+            if (item.getItemType() == ItemType.PHONE && item.getTechnicalId() == null) {
+                throw new InvalidFieldsException("items[" + index + "].technicalId", "Wybierz telefon z magazynu.");
+            }
         }
 
         String username = principal.getName();
-        log.info("🧾 [CREATE RECEIPT] Użytkownik={} przesyła request: {}", username, request);
-
-        UUID receiptId;
-        try {
-            receiptId = receiptService.generateAndSaveReceipt(username, request);
-        } catch (Exception e) {
-            log.error("❌ [CREATE RECEIPT] Błąd podczas generowania paragonu dla użytkownika={}", username, e);
-            throw e;
-        }
+        UUID receiptId = receiptService.generateAndSaveReceipt(username, request);
 
         log.info("🧾 [CREATE RECEIPT] Utworzono dokument sprzedaży: id={} dla user={}", receiptId, username);
 

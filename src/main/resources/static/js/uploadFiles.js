@@ -495,19 +495,19 @@ function addManualPhone() {
         <div class="row">
             <div class="input-field col s12 m4">
                 <input type="text"
-                       data-field="name"
+                       data-field="name" maxlength="255" required
                        value="${document.getElementById("manualName").value}">
                 <label class="active">Nazwa</label>
             </div>
 
 
             <div class="input-field col s12 m4">
-                <input type="text" data-field="model">
+                <input type="text" data-field="model" maxlength="255">
                 <label>Model</label>
             </div>
 
             <div class="input-field col s12 m4">
-                <input type="text" data-field="imei">
+                <input type="text" data-field="imei" maxlength="255">
                 <label>IMEI</label>
             </div>
         </div>
@@ -557,19 +557,19 @@ function addManualPhone() {
 
         <div class="row">
             <div class="input-field col s12 m4">
-                <input type="text" data-field="source"
+                <input type="text" data-field="source" maxlength="255"
                        value="${document.getElementById("manualSource").value}">
                 <label class="active">Pochodzenie</label>
             </div>
 
             <div class="input-field col s12 m3">
-                <input type="number" data-field="initialPrice"
+                <input type="number" data-field="initialPrice" min="0" step="0.01" required
                        value="${document.getElementById("manualInitialPrice").value}">
                 <label class="active">Cena zakupu</label>
             </div>
 
             <div class="input-field col s12 m3">
-                <input type="number" data-field="sellingPrice"
+                <input type="number" data-field="sellingPrice" min="0" step="0.01" required
                        value="${document.getElementById("manualSellingPrice").value}">
                 <label class="active">Cena sprzedaży</label>
             </div>
@@ -587,7 +587,7 @@ function addManualPhone() {
     <div class="input-field col s12">
         <textarea
             class="materialize-textarea"
-            data-field="description">${document.getElementById("manualDescription").value}</textarea>
+            data-field="description" maxlength="255">${document.getElementById("manualDescription").value}</textarea>
         <label class="active">Uwagi</label>
     </div>
 
@@ -682,6 +682,8 @@ async function sendFinalPhones() {
     if (savingPhones) return;
     const phoneBlocks = document.querySelectorAll("#scanResultsContainer .scan-item");
     if (!phoneBlocks.length) return;
+    const controls = [...phoneBlocks].flatMap(block => [...block.querySelectorAll('[data-field]')]);
+    if (!FormFeedback.validate(controls)) return;
     const resultList = [];
     let missingPhoneModel = false;
     let missingName = false;
@@ -753,7 +755,7 @@ async function sendFinalPhones() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(resultList)
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) return;
     } catch (err) {
         console.error(err);
         M.toast({ html: "Błąd zapisu", classes: "red" });
@@ -844,6 +846,10 @@ function initPhoneUpload() {
             return;
         }
 
+        if (!selectedFiles.length) {
+            FormFeedback.alert('Dodaj co najmniej jedno zdjęcie.');
+            return;
+        }
         showProgressLoader();
 
         const totalSteps = selectedFiles.length * 2;
@@ -930,7 +936,7 @@ function initPhoneUpload() {
             console.log("HTTP status:", response.status);
 
             if (!response.ok) {
-                throw new Error("Błąd API");
+                return; // Szczegóły błędu wyświetla wspólny mechanizm obsługi odpowiedzi.
             }
 
             const data = await response.json();
@@ -1032,17 +1038,17 @@ function initPhoneUpload() {
             <!-- Nazwa, Model, IMEI -->
             <div class="row">
                 <div class="input-field col s12 m4">
-                    <input type="text" value="${p.name || ''}" data-field="name">
+                    <input type="text" value="${p.name || ''}" data-field="name" maxlength="255" required>
                     <label class="active">Nazwa</label>
                 </div>
 
                 <div class="input-field col s12 m4">
-                    <input type="text" value="${p.model || ''}" data-field="model">
+                    <input type="text" value="${p.model || ''}" data-field="model" maxlength="255">
                     <label class="active">Model</label>
                 </div>
 
                 <div class="input-field col s12 m4">
-                    <input type="text" value="${p.imei || ''}" data-field="imei">
+                    <input type="text" value="${p.imei || ''}" data-field="imei" maxlength="255">
                     <label class="active">IMEI</label>
                 </div>
             </div>
@@ -1094,17 +1100,17 @@ function initPhoneUpload() {
             <!-- Source, InitialPrice, SellingPrice -->
             <div class="row">
                 <div class="input-field col s12 m4">
-                    <input type="text" value="${p.source || ''}" data-field="source">
+                    <input type="text" value="${p.source || ''}" data-field="source" maxlength="255">
                     <label class="active">Pochodzenie</label>
                 </div>
 
                 <div class="input-field col s12 m3">
-                    <input type="number" value="${p.initialPrice || ''}" data-field="initialPrice">
+                    <input type="number" value="${p.initialPrice || ''}" data-field="initialPrice" min="0" step="0.01" required>
                     <label class="active">Cena zakupu</label>
                 </div>
 
                 <div class="input-field col s12 m3">
-                    <input type="number" value="${p.sellingPrice || ''}" data-field="sellingPrice">
+                    <input type="number" value="${p.sellingPrice || ''}" data-field="sellingPrice" min="0" step="0.01" required>
                     <label class="active">Cena sprzedaży</label>
                 </div>
                
@@ -1132,7 +1138,7 @@ function initPhoneUpload() {
                 <div class="input-field col s12">
                     <textarea
                         class="materialize-textarea"
-                        data-field="description">${p.description || ""}</textarea>
+                        data-field="description" maxlength="255">${p.description || ""}</textarea>
                     <label class="active">Uwagi</label>
                 </div>
 
@@ -1469,8 +1475,8 @@ function updateManualBatteryVisibility() {
 
 
 function updateBatteryVisibilityForBlock(block) {
-    const name = block.querySelector('[data-field="name"]')?.value || "";
-    const model = block.querySelector('[data-field="model"]')?.value || "";
+    const name = block.querySelector('[data-field="name" maxlength="255" required]')?.value || "";
+    const model = block.querySelector('[data-field="model" maxlength="255"]')?.value || "";
     const used = block.querySelector('[data-field="used"]')?.checked;
 
     const wrapper = block.querySelector(".battery-condition-wrapper");

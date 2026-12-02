@@ -225,7 +225,7 @@ async function addComment() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ content })
         });
-        if (!response.ok) throw new Error("Błąd zapisu komentarza");
+        if (!response.ok) return;
 
         M.toast({ html: "Komentarz dodany", classes: "green" });
         await reloadCurrentPageAndDetails(id);
@@ -244,10 +244,7 @@ async function postPurchaseAction(url, payload, successMessage) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
-        if (!response.ok) {
-            const message = await response.text();
-            throw new Error(message || "Błąd zapisu");
-        }
+        if (!response.ok) return;
 
         M.toast({ html: successMessage, classes: "green" });
         await reloadCurrentPageAndDetails(id);

@@ -74,7 +74,53 @@
             outcome.textContent = entry.outcome === 'SUCCESS' ? 'Sukces' : 'Błąd';
             outcomeCell.append(outcome);
             row.append(timeCell, typeCell, outcomeCell, createCell(entry.actorUsername), createCell(entry.imei, 'event-imei'));
-            row.append(createCell(entry.details || entry.requestPath));
+            let detailsRow;
+            const detailsCell = createCell(entry.details || entry.requestPath);
+            if (entry.errorReference) {
+                const expand = document.createElement('button');
+                expand.type = 'button';
+                expand.className = 'button-quiet';
+                expand.textContent = 'Pokaż szczegóły';
+                expand.setAttribute('aria-expanded', 'false');
+                const expanded = document.createElement('tr');
+                expanded.hidden = true;
+                expanded.id = 'event-error-' + entry.id;
+                expand.setAttribute('aria-controls', expanded.id);
+                const cell = document.createElement('td');
+                cell.colSpan = 7;
+                const trace = document.createElement('pre');
+                trace.className = 'event-error-details';
+                trace.tabIndex = 0;
+                cell.append(trace);
+                expanded.append(cell);
+                detailsCell.append(document.createElement('br'), expand);
+                expand.addEventListener('click', async () => {
+                    const opened = expanded.hidden;
+                    expanded.hidden = !opened;
+                    expand.setAttribute('aria-expanded', String(opened));
+                    expand.textContent = opened ? 'Ukryj szczegóły' : 'Pokaż szczegóły';
+                    if (!opened || trace.dataset.loaded || trace.dataset.loading) return;
+                    trace.dataset.loading = 'true';
+                    const summary = `${entry.httpMethod} ${entry.requestPath}
+Identyfikator błędu: ${entry.errorReference}
+
+`;
+                    trace.textContent = summary + 'Pobieranie szczegółów…';
+                    try {
+                        const response = await fetch(`/api/v1/admin/event-log/${encodeURIComponent(entry.id)}/error`);
+                        if (!response.ok) throw new Error('Nie udało się pobrać szczegółów.');
+                        const details = await response.json();
+                        trace.textContent = summary + details.details + "\n\n" + details.stackTrace;
+                        trace.dataset.loaded = 'true';
+                    } catch (error) {
+                        trace.textContent = summary + error.message;
+                    } finally {
+                        delete trace.dataset.loading;
+                    }
+                });
+                detailsRow = expanded;
+            }
+            row.append(detailsCell);
             const actionCell = document.createElement('td');
             const destination = destinationFor(entry);
             if (entry.deletedRepairSnapshot) {
@@ -98,6 +144,7 @@
             }
             row.append(actionCell);
             rows.append(row);
+            if (detailsRow) rows.append(detailsRow);
         });
     }
 

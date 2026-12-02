@@ -9,7 +9,7 @@
         event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');if(button.disabled)return;
         button.disabled=true;button.textContent='Logowanie…';message.textContent='';
         try{
-            const response=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:document.getElementById('username').value,password:document.getElementById('password').value})});
+            const response=await fetch('/login',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:document.getElementById('username').value,password:document.getElementById('password').value})});
             if(!response.ok||response.url.includes('login.html'))throw new Error('Sprawdź login i hasło. Konto musi być aktywne.');
             location.href='index.html';
         }catch(error){message.textContent=error.message||'Nie udało się połączyć. Spróbuj ponownie.';}
@@ -22,7 +22,7 @@
         button.disabled=true;
         try{
             const response=await fetch('/api/v1/auth/'+(reset?'reset-password':'register'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value.trim(),password:pass.value,confirmPassword:confirm.value})});
-            if(!response.ok)throw new Error((await response.text())||'Nie udało się zapisać. Spróbuj ponownie.');
+            if(!response.ok)return;
             UI.toast({html:reset?'Hasło zmienione. Konto wymaga ponownej aktywacji.':'Konto utworzone — czeka na aktywację.',classes:'green'});
             UI.Dialog.getInstance(document.getElementById(reset?'resetModal':'registerModal')).close();pass.value='';confirm.value='';
         }catch(error){UI.toast({html:error.message,classes:'red'});}finally{button.disabled=false;}

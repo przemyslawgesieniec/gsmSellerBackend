@@ -1,7 +1,9 @@
 package pl.gesieniec.gsmseller.user;
 
+import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.Optional;
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +34,7 @@ public class UserSettingsController {
 
     @PutMapping("/font-size")
     public ResponseEntity<Void> updateFontSize(
-        @RequestBody FontSizeRequest request,
+        @Valid @RequestBody FontSizeRequest request,
         Principal principal
     ) {
         userService.setFontSizeLevel(principal.getName(), request.level());
@@ -43,7 +45,7 @@ public class UserSettingsController {
     public UserDto me(Authentication auth) {
 
         User user = userService.getUserByUsername(auth.getName())
-            .orElseThrow();
+            .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika."));
 
         String location = Optional.ofNullable(user.getLocation())
             .map(LocationEntity::getName)

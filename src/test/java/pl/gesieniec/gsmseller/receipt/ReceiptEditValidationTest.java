@@ -14,7 +14,7 @@ class ReceiptEditValidationTest {
     void rejectsInvalidDatesAmountsVatAndEmptyItemsBeforeCallingService() throws Exception {
         ReceiptEditService service = mock(ReceiptEditService.class);
         var mvc = MockMvcBuilders.standaloneSetup(new ReceiptEditController(service))
-            .setControllerAdvice(new GlobalExceptionHandler()).build();
+            .setControllerAdvice(new GlobalExceptionHandler(mock(pl.gesieniec.gsmseller.eventlog.EndpointFailureRecorder.class))).build();
         String valid = """
             {"generateDate":"2026-10-25","sellDate":"2026-10-24",
              "items":[{"id":1,"nettAmount":100.00,"vatRate":"23%"}]}

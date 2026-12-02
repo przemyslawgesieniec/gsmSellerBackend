@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.user;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,13 +16,13 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest req) {
         userService.register(req);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<Void> resetPassword(@RequestBody RegisterRequest req) {
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody RegisterRequest req) {
         userService.resetPassword(req);
         return ResponseEntity.ok().build();
     }

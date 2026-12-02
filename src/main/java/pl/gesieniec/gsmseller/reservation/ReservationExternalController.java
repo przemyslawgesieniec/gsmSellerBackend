@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.reservation;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,7 @@ public class ReservationExternalController {
     private final ReservationService reservationService;
 
     @PostMapping
-    public void createReservation(@RequestBody ReservationRequest request) {
+    public void createReservation(@Valid @RequestBody ReservationRequest request) {
         log.info("Creating external reservation for technicalId: {}", request.technicalId());
         reservationService.createReservation(request);
     }

@@ -1,6 +1,9 @@
 package pl.gesieniec.gsmseller.cart;
 
-import java.math.BigDecimal;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
+import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -31,38 +34,22 @@ public class CartController {
     public ResponseEntity<Cart> addToCart(Principal principal, @RequestParam UUID technicalId) {
 
         if (principal == null) {
-            return ResponseEntity.badRequest().build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         try {
             Cart updated = cartService.addPhoneToCart(principal.getName(), technicalId);
             return ResponseEntity.ok(updated);
-        } catch (IllegalStateException e) {
-            log.warn("⛔ [{}] Nie można dodać telefonu {} do koszyka: {}",
-                principal.getName(), technicalId, e.getMessage());
-
-            return ResponseEntity
-                .status(409)
-                .build();
+        } catch (OperationNotAllowedException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
         }
     }
 
     @PostMapping("/add/misc")
-    public ResponseEntity<Cart> addMiscToCart(Principal principal, @RequestBody CartItemDto request) {
+    public ResponseEntity<Cart> addMiscToCart(Principal principal, @Valid @RequestBody CartItemDto request) {
 
         if (principal == null) {
-            log.warn("⚠ Próba dodania przedmiotu (misc) do koszyka, ale Principal jest null!");
-            return ResponseEntity.badRequest().build();
-        }
-
-        if (request.getDescription() == null || request.getDescription().isBlank()) {
-            log.warn("⚠ Próba dodania MISC bez opisu!");
-            return ResponseEntity.badRequest().body(null);
-        }
-
-        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
-            log.warn("⚠ Próba dodania MISC z niepoprawną ceną!");
-            return ResponseEntity.badRequest().body(null);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         String username = principal.getName();
@@ -89,8 +76,7 @@ public class CartController {
     public ResponseEntity<Cart> getCart(Principal principal) {
 
         if (principal == null) {
-            log.warn("⚠ Próba pobrania koszyka, ale Principal jest null!");
-            return ResponseEntity.badRequest().build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         String username = principal.getName();
@@ -108,14 +94,10 @@ public class CartController {
     public ResponseEntity<Cart> updateItemPrice(
         Principal principal,
         @PathVariable UUID technicalId,
-        @RequestBody UpdateCartItemPriceRequest req
+        @Valid @RequestBody UpdateCartItemPriceRequest req
     ) {
         if (principal == null) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        if (req.price() == null || req.price().compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         Cart updated = cartService.updateItemPrice(
@@ -132,8 +114,7 @@ public class CartController {
     public ResponseEntity<Cart> removeFromCart(Principal principal, @PathVariable UUID technicalId) {
 
         if (principal == null) {
-            log.warn("⚠ Próba usunięcia telefonu z koszyka, ale Principal jest null!");
-            return ResponseEntity.badRequest().build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         String username = principal.getName();
@@ -151,8 +132,7 @@ public class CartController {
     public ResponseEntity<FullCartViewDto> getCartPhones(Principal principal) {
 
         if (principal == null) {
-            log.warn("⚠ Próba pobrania całego koszyka, ale Principal jest null!");
-            return ResponseEntity.badRequest().build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         String username = principal.getName();

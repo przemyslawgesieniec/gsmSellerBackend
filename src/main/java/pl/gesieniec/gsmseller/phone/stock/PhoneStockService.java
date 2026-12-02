@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.phone.stock;
 
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
@@ -244,7 +245,7 @@ public class PhoneStockService implements PhoneSoldHandler, PhoneReturnHandler {
 
         LocationEntity userLocation = user.getLocation();
         if (userLocation == null) {
-            throw new RuntimeException("User has no assigned location");
+            throw new OperationNotAllowedException("Użytkownik nie ma przypisanej lokalizacji.");
         }
 
         PhoneStock phone = repository.findByTechnicalId(technicalId)
@@ -264,19 +265,19 @@ public class PhoneStockService implements PhoneSoldHandler, PhoneReturnHandler {
             .orElseThrow(() -> new EntityNotFoundException("Phone not found: " + technicalId));
 
         if (phone.getStatus() != Status.DOSTĘPNY) {
-            throw new IllegalStateException("Telefon nie jest dostępny do sprzedaży");
+            throw new OperationNotAllowedException("Telefon nie jest dostępny do sprzedaży");
         }
 
         if (phone.getLocation() == null) {
-            throw new IllegalStateException("Telefon nie jest przypisany do lokalizacji");
+            throw new OperationNotAllowedException("Telefon nie jest przypisany do lokalizacji");
         }
 
         if (user.getLocation() == null) {
-            throw new IllegalStateException("Użytkownik nie ma przypisanej lokalizacji");
+            throw new OperationNotAllowedException("Użytkownik nie ma przypisanej lokalizacji");
         }
 
         if (!phone.getLocation().getId().equals(user.getLocation().getId())) {
-            throw new IllegalStateException("Telefon znajduje się w innej lokalizacji");
+            throw new OperationNotAllowedException("Telefon znajduje się w innej lokalizacji");
         }
 
         return phone;
@@ -292,7 +293,7 @@ public class PhoneStockService implements PhoneSoldHandler, PhoneReturnHandler {
             PhoneStock phone = repository
                 .findByTechnicalId(phoneId)
                 .orElseThrow(() ->
-                    new IllegalStateException("Phone not found: " + phoneId)
+                    new OperationNotAllowedException("Phone not found: " + phoneId)
                 );
 
             phone.returnPhone();

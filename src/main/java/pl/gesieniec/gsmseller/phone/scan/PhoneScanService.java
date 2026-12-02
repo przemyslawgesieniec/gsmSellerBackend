@@ -1,5 +1,8 @@
 package pl.gesieniec.gsmseller.phone.scan;
 
+import pl.gesieniec.gsmseller.common.InvalidFieldsException;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,7 +13,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,7 +45,9 @@ public class PhoneScanService {
 
         log.info("📦 Phone scan started | photos={}", photos != null ? photos.size() : 0);
 
-        assert photos != null;
+        if (photos.stream().anyMatch(MultipartFile::isEmpty)) {
+            throw new InvalidFieldsException("photos", "Przesłano puste zdjęcie.");
+        }
         List<CompletableFuture<PhoneScanDto>> futures =
             photos.stream()
                 .map(photo ->
@@ -97,34 +101,38 @@ public class PhoneScanService {
         UUID phoneModelTechnicalId
     ) {
 
+        byte[] bytes;
         try {
-            byte[] bytes = toBytes(photo);
-
-            String ocrText = googleCloudVision.detect(bytes);
-            PhoneScanDto dto = phoneDataOcrParser.parseRawOcrData(ocrText);
-
-            dto.setName(name);
-            dto.setSource(source);
-            dto.setInitialPrice(initialPrice);
-            dto.setSellingPrice(sellingPrice);
-            dto.setDescription(description);
-            dto.setUsed(used);
-            dto.setBatteryCondition(batteryCondition);
-            dto.setPurchaseType(purchaseType);
-            dto.setPhoneModelTechnicalId(phoneModelTechnicalId);
-
-            return dto;
-
-        } catch (Exception e) {
-            log.error("❌ Failed processing photo {}", photo.getOriginalFilename(), e);
-            throw e;
+            bytes = photo.getBytes();
+        } catch (java.io.IOException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nie udało się odczytać przesłanego zdjęcia.", e);
         }
+
+        String ocrText;
+        try {
+            ocrText = googleCloudVision.detect(bytes);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Google Vision nie przetworzył zdjęcia.", e);
+        }
+
+        PhoneScanDto dto;
+        try {
+            dto = phoneDataOcrParser.parseRawOcrData(ocrText);
+        } catch (RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "OpenAI nie zwrócił prawidłowych danych telefonu.", e);
+        }
+
+
+        dto.setName(name);
+        dto.setSource(source);
+        dto.setInitialPrice(initialPrice);
+        dto.setSellingPrice(sellingPrice);
+        dto.setDescription(description);
+        dto.setUsed(used);
+        dto.setBatteryCondition(batteryCondition);
+        dto.setPurchaseType(purchaseType);
+        dto.setPhoneModelTechnicalId(phoneModelTechnicalId);
+
+        return dto;
     }
-
-    @SneakyThrows
-    private byte[] toBytes(MultipartFile file) {
-        return file.getInputStream().readAllBytes();
-    }
-
-
 }

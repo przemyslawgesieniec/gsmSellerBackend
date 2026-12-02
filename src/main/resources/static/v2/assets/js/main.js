@@ -1934,8 +1934,7 @@ document.getElementById("confirmDeletePhoneBtn")
         })
             .then(resp => {
                 if (!resp.ok) {
-                    console.log("DELETE resp not ok: " + resp)
-                    return resp.text().then(t => { throw new Error(t); });
+                    return;
                 }
 
                 UI.toast({
@@ -2182,7 +2181,7 @@ document.getElementById("confirmMovePhoneBtn").addEventListener("click", async (
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ locationTechnicalId })
         });
-        if (!response.ok) throw new Error(await response.text() || "Nie udało się przenieść telefonu");
+        if (!response.ok) return;
 
         UI.Dialog.getInstance(document.getElementById("movePhoneModal")).close();
         UI.toast({ html: "Telefon został przeniesiony do wybranej lokalizacji", classes: "green" });
@@ -2270,9 +2269,6 @@ document.getElementById("confirmReservationBtn")
             if (response.ok) {
                 UI.toast({ html: "Zarezerwowano pomyślnie", classes: "green" });
                 refreshStockListPreservingState();
-            } else {
-                const err = await response.text();
-                UI.toast({ html: `Błąd: ${err}`, classes: "red" });
             }
         } catch (e) {
             UI.toast({ html: "Błąd połączenia", classes: "red" });
@@ -2311,9 +2307,6 @@ async function cancelReservation(technicalId) {
         if (response.ok) {
             UI.toast({ html: "Rezerwacja została usunięta", classes: "green" });
             refreshStockListPreservingState();
-        } else {
-            const err = await response.text();
-            UI.toast({ html: `Błąd: ${err}`, classes: "red" });
         }
     } catch (e) {
         UI.toast({ html: "Błąd połączenia", classes: "red" });

@@ -239,10 +239,7 @@ async function postPurchaseAction(url, payload, successMessage) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
-        if (!response.ok) {
-            const message = await response.text();
-            throw new Error(message || "Błąd zapisu");
-        }
+        if (!response.ok) return;
 
         UI.toast({ html: successMessage, classes: "green" });
         await reloadCurrentPageAndDetails(id);

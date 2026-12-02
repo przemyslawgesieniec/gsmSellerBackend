@@ -44,7 +44,7 @@ public class EventLogPublisher {
         ));
     }
 
-    private String trim(String value, int maxLength) {
+    static String trim(String value, int maxLength) {
         if (value == null || value.isBlank()) {
             return null;
         }

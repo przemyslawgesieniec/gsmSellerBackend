@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.repair.client;
 
+import pl.gesieniec.gsmseller.common.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -52,7 +53,7 @@ public class RepairClientService {
     public RepairClientDto updateClient(java.util.UUID technicalId, RepairClientDto dto) {
         log.info("Aktualizacja klienta o technicalId: {}", technicalId);
         RepairClient client = repository.findByTechnicalId(technicalId)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono klienta o id: " + technicalId));
+                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono klienta."));
         client.update(dto.getName(), dto.getSurname(), dto.getPhoneNumber());
         return mapper.toDto(client);
     }
@@ -61,7 +62,7 @@ public class RepairClientService {
     public void deleteClient(java.util.UUID technicalId) {
         log.info("Usuwanie klienta o technicalId: {}", technicalId);
         RepairClient client = repository.findByTechnicalId(technicalId)
-                .orElseThrow(() -> new RuntimeException("Nie znaleziono klienta o id: " + technicalId));
+                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono klienta."));
         repository.delete(client);
     }
 }

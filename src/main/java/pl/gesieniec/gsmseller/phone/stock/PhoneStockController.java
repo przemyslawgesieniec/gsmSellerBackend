@@ -1,5 +1,8 @@
 package pl.gesieniec.gsmseller.phone.stock;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
@@ -36,8 +39,8 @@ public class PhoneStockController {
     }
 
     @PostMapping
-    public void addPhones(@RequestBody List<PhoneScanDto> phoneScanDtoList, Principal principal) {
-        log.info("Teleofny otrzymane przez {} do zapisu:  {} ", principal, phoneScanDtoList);
+    public void addPhones(@NotEmpty(message = "Dodaj przynajmniej jeden telefon.") @RequestBody List<@NotNull(message = "Uzupełnij dane telefonu.") @Valid PhoneScanDto> phoneScanDtoList, Principal principal) {
+        log.info("Zapis telefonów, liczba urządzeń: {}", phoneScanDtoList.size());
         service.saveAllPhone(phoneScanDtoList, principal.getName());
     }
 
@@ -70,7 +73,7 @@ public class PhoneStockController {
     @PatchMapping("/{technicalId}")
     public PhoneStockDto updatePhone(
         @PathVariable UUID technicalId,
-        @RequestBody PhoneStockDto updateDto) {
+        @Valid @RequestBody PhoneStockDto updateDto) {
 
         log.info("Aktualizacja pozycji {} z danymi {}", technicalId, updateDto);
         PhoneStockDto phoneStockDto = service.updatePhone(technicalId, updateDto);
@@ -81,7 +84,7 @@ public class PhoneStockController {
     @PatchMapping("/{technicalId}/model")
     public PhoneStockDto assignPhoneModel(
         @PathVariable UUID technicalId,
-        @RequestBody PhoneModelAssignmentRequest request
+        @Valid @RequestBody PhoneModelAssignmentRequest request
     ) {
         return service.assignPhoneModel(technicalId, request);
     }
@@ -123,7 +126,7 @@ public class PhoneStockController {
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> movePhoneToLocation(
         @PathVariable UUID technicalId,
-        @RequestBody MovePhoneRequest request
+        @Valid @RequestBody MovePhoneRequest request
     ) {
         service.movePhoneToLocation(technicalId, request);
         return ResponseEntity.ok().build();
@@ -132,7 +135,7 @@ public class PhoneStockController {
     @PostMapping("/{technicalId}/handover")
     public ResponseEntity<Void> handoverPhone(
         @PathVariable UUID technicalId,
-        @RequestBody HandoverRequest request,
+        @Valid @RequestBody HandoverRequest request,
         Principal principal
     ) {
         service.handoverPhone(

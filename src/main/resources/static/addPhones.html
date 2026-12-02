@@ -12,6 +12,8 @@
 
     <!-- Nasze style -->
     <link href="css/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
@@ -45,17 +47,17 @@
                 <div class="row" style="margin-top: 25px;">
 
                     <div class="input-field col s12 m4">
-                        <input type="number" id="manualInitialPrice">
+                        <input type="number" id="manualInitialPrice" min="0" step="0.01" required="" data-api-field="initialPrice">
                         <label for="manualInitialPrice">Cena zakupu</label>
                     </div>
 
                     <div class="input-field col s12 m4">
-                        <input type="number" id="manualSellingPrice">
+                        <input type="number" id="manualSellingPrice" min="0" step="0.01" required="" data-api-field="sellingPrice">
                         <label for="manualSellingPrice">Cena sprzedaży</label>
                     </div>
 
                     <div class="input-field col s12 m4">
-                        <input type="text" id="manualSource">
+                        <input type="text" id="manualSource" maxlength="255" data-api-field="source">
                         <label for="manualSource">Pochodzenie</label>
                     </div>
 
@@ -71,17 +73,17 @@
                     </div>
 
                     <div class="input-field col s12 m8 hide" id="manualNameWrapper">
-                        <input type="text" id="manualName">
+                        <input type="text" id="manualName" maxlength="255" data-required-if="#identitySourceToggle:not(:checked)" data-api-field="name">
                         <label for="manualName">Nazwa</label>
                     </div>
 
                     <div class="input-field col s12 m8" id="manualPhoneModelWrapper">
-                        <select id="manualPhoneModelSelect"></select>
+                        <select id="manualPhoneModelSelect" data-required-if="#identitySourceToggle:checked" data-api-field="phoneModelTechnicalId"></select>
                         <label class="active">Model z bazy</label>
                     </div>
 
                     <div class="input-field col s12 m4">
-                        <select id="manualPurchaseType">
+                        <select id="manualPurchaseType" required="" data-api-field="purchaseType">
                             <option value="" disabled selected>Wybierz</option>
                             <option value="CASH">Gotówka</option>
                             <option value="VAT_EXEMPT">Faktura marża (ZW)</option>
@@ -116,7 +118,7 @@
 
 
                     <div class="input-field col s12">
-                        <textarea id="manualDescription" class="materialize-textarea"></textarea>
+                        <textarea id="manualDescription" class="materialize-textarea" maxlength="255" data-api-field="description"></textarea>
                         <label for="manualDescription">Uwagi</label>
                     </div>
 
@@ -149,7 +151,7 @@
                                 min="0"
                                 max="100"
                                 step="1"
-                        >
+                         data-api-field="batteryCondition">
                         <label for="manualBatteryCondition">Kondycja baterii (%)</label>
                     </div>
 
@@ -168,7 +170,7 @@
             </div>
 
             <div class="card-action right-align">
-                <button class="btn blue darken-2" id="addBulkBtn">Dodaj</button>
+                <button class="btn blue darken-2" id="addBulkBtn" data-validate="#manualName, #manualSource, #manualDescription, #manualPhoneModelSelect, #manualPurchaseType, #manualInitialPrice, #manualSellingPrice, #manualBatteryCondition">Dodaj</button>
             </div>
         </div>
 

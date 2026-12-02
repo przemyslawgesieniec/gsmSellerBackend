@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.phone.model;
 
+import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -43,12 +44,12 @@ public class PhoneModelsController {
     }
 
     @PostMapping
-    public PhoneModelsDto create(@RequestBody PhoneModelsDto dto) {
+    public PhoneModelsDto create(@Valid @RequestBody PhoneModelsDto dto) {
         return service.create(dto);
     }
 
     @PutMapping("/{technicalId}")
-    public PhoneModelsDto update(@PathVariable UUID technicalId, @RequestBody PhoneModelsDto dto) {
+    public PhoneModelsDto update(@PathVariable UUID technicalId, @Valid @RequestBody PhoneModelsDto dto) {
         return service.update(technicalId, dto);
     }
 

@@ -36,7 +36,7 @@ public class OfferController {
             .orElseThrow(() -> new pl.gesieniec.gsmseller.common.EntityNotFoundException("Photo not found: " + id));
 
         if (photo.getImageId() == null) {
-            return ResponseEntity.notFound().build();
+            throw new pl.gesieniec.gsmseller.common.EntityNotFoundException("Zdjęcie oferty jest niedostępne.");
         }
 
         String imageUrl = cloudflareImagesService.getImageUrl(photo.getImageId(), "public");
@@ -51,7 +51,7 @@ public class OfferController {
             .orElseThrow(() -> new pl.gesieniec.gsmseller.common.EntityNotFoundException("Photo not found: " + id));
 
         if (photo.getImageId() == null) {
-            return ResponseEntity.notFound().build();
+            throw new pl.gesieniec.gsmseller.common.EntityNotFoundException("Zdjęcie oferty jest niedostępne.");
         }
 
         String imageUrl = cloudflareImagesService.getImageUrl(photo.getImageId(), "thumbnail");

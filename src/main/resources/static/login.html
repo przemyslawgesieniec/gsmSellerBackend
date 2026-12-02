@@ -44,6 +44,8 @@
       margin-top: 1rem;
     }
   </style>
+  <link rel="stylesheet" href="/css/form-feedback.css">
+  <script src="/js/form-feedback.js"></script>
 </head>
 <body>
 
@@ -109,23 +111,23 @@
     <h5>Rejestracja</h5>
 
     <div class="input-field">
-      <input id="regEmail" type="email">
+      <input id="regEmail" type="email" maxlength="255" required="" data-api-field="email" data-api-route="/api/v1/auth/register">
       <label for="regEmail">Email</label>
     </div>
 
     <div class="input-field">
-      <input id="regPass1" type="password">
+      <input id="regPass1" type="password" required="" maxlength="72" data-api-field="password" data-api-route="/api/v1/auth/register">
       <label>Hasło</label>
     </div>
 
     <div class="input-field">
-      <input id="regPass2" type="password">
+      <input id="regPass2" type="password" required="" maxlength="72" data-matches="regPass1" data-api-field="confirmPassword" data-api-route="/api/v1/auth/register">
       <label>Powtórz hasło</label>
     </div>
   </div>
 
   <div class="modal-footer">
-    <button class="btn blue" id="registerBtn">Zarejestruj</button>
+    <button class="btn blue" id="registerBtn" data-validate="#regEmail, #regPass1, #regPass2">Zarejestruj</button>
   </div>
 </div>
 
@@ -135,23 +137,23 @@
     <h5>Reset hasła</h5>
 
     <div class="input-field">
-      <input id="resetEmail" type="email" required>
+      <input id="resetEmail" type="email" required="" maxlength="255" data-api-field="email" data-api-route="/api/v1/auth/reset-password">
       <label for="resetEmail">Email (login)</label>
     </div>
 
     <div class="input-field">
-      <input id="resetPass1" type="password" required>
+      <input id="resetPass1" type="password" required="" maxlength="72" data-api-field="password" data-api-route="/api/v1/auth/reset-password">
       <label>Nowe hasło</label>
     </div>
 
     <div class="input-field">
-      <input id="resetPass2" type="password" required>
+      <input id="resetPass2" type="password" required="" maxlength="72" data-matches="resetPass1" data-api-field="confirmPassword" data-api-route="/api/v1/auth/reset-password">
       <label>Powtórz nowe hasło</label>
     </div>
   </div>
 
   <div class="modal-footer">
-    <button class="btn blue" id="resetPasswordBtn">
+    <button class="btn blue" id="resetPasswordBtn" data-validate="#resetEmail, #resetPass1, #resetPass2">
       Resetuj hasło
     </button>
   </div>
@@ -188,9 +190,6 @@ document.getElementById('resetPasswordBtn').onclick = async () => {
     M.toast({html:'Hasło zmienione. Konto wymaga ponownej aktywacji.', classes:'green'});
     const modal = M.Modal.getInstance(document.getElementById('resetModal'));
     modal.close();
-  } else {
-    const msg = await res.text();
-    M.toast({html: msg || 'Błąd resetu hasła', classes:'red'});
   }
 };
 
@@ -207,7 +206,7 @@ document.getElementById('resetPasswordBtn').onclick = async () => {
 
     const response = await fetch('/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params
     });
 
@@ -236,8 +235,6 @@ document.getElementById('registerBtn').onclick = async () => {
     if (res.ok) {
       M.toast({html:'Konto utworzone – czeka na aktywację', classes:'green'});
 
-    } else {
-      M.toast({html:'Błąd rejestracji', classes:'red'});
     }
   };
 

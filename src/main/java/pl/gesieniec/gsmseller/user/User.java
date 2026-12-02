@@ -1,11 +1,11 @@
 package pl.gesieniec.gsmseller.user;
 
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import pl.gesieniec.gsmseller.cart.Cart;
 import pl.gesieniec.gsmseller.location.LocationEntity;
 @Entity
 @Getter
@@ -56,7 +56,7 @@ public class User {
 
     public void deactivate() {
         if ("ROLE_ADMIN".equals(this.role)) {
-            throw new IllegalStateException("Nie można dezaktywować administratora");
+            throw new OperationNotAllowedException("Nie można dezaktywować administratora");
         }
         this.status = UserStatus.INACTIVE;
     }

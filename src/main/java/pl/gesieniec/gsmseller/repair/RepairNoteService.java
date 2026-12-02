@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.repair;
 
+import pl.gesieniec.gsmseller.common.OperationNotAllowedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +44,7 @@ public class RepairNoteService {
                 .orElseThrow(() -> new IllegalArgumentException("Nie znaleziono notatki o ID: " + noteId));
 
         if (!note.getAuthor().getUsername().equals(username)) {
-            throw new IllegalStateException("Tylko autor może usunąć swoją notatkę");
+            throw new OperationNotAllowedException("Tylko autor może usunąć swoją notatkę");
         }
 
         repairNoteRepository.delete(note);

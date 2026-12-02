@@ -917,7 +917,7 @@ async function handleFinalizeStatus() {
             body: JSON.stringify(updateData)
         });
 
-        if (!response.ok) throw new Error('Błąd zapisu');
+        if (!response.ok) return;
 
         UI.toast({html: 'Status zaktualizowany', classes: 'green'});
         UI.Dialog.getInstance(document.getElementById('statusSelectionModal')).close();
@@ -1075,7 +1075,7 @@ async function addRepairNote() {
             body: content
         });
 
-        if (!response.ok) throw new Error('Błąd dodawania notatki');
+        if (!response.ok) return;
 
         const newNote = await response.json();
         UI.toast({html: 'Notatka dodana', classes: 'green'});
@@ -1171,7 +1171,25 @@ function renderRepairNotes(notes, technicalId) {
     });
 }
 
+function repairClientFields() {
+    const selected = document.getElementById('selectedClientTechnicalId').value;
+    const anonymous = document.getElementById('clientAnonymous').checked;
+    const customer = document.getElementById('isForCustomer').value === 'true';
+    const controls = ['clientName', 'clientSurname', 'clientPhone'].map(id => document.getElementById(id));
+    const newClient = !selected && (customer || anonymous || controls.some(control => control.value.trim()));
+    controls[0].required = controls[1].required = newClient && !anonymous;
+    controls[2].required = newClient;
+    return controls;
+}
+
+document.addEventListener('input', event => {
+    if (['clientName', 'clientSurname', 'clientPhone', 'clientAnonymous'].includes(event.target.id)) {
+        repairClientFields();
+    }
+}, true);
+
 async function saveRepair() {
+    if (!FormFeedback.validate(repairClientFields())) return;
     const id = document.getElementById('repairTechnicalId').value;
     const existingRepair = id ? repairsData.find(r => r.technicalId === id) : null;
 
@@ -1239,7 +1257,7 @@ async function saveRepair() {
             body: JSON.stringify(repairDto)
         });
 
-        if (!response.ok) throw new Error('Błąd zapisu');
+        if (!response.ok) return;
 
         UI.toast({html: 'Zapisano pomyślnie', classes: 'green'});
 
@@ -1426,7 +1444,7 @@ async function confirmRestore() {
             body: JSON.stringify(request)
         });
 
-        if (!response.ok) throw new Error('Błąd przywracania');
+        if (!response.ok) return;
 
         UI.toast({html: 'Telefon przywrócony na sklep', classes: 'green'});
         UI.Dialog.getInstance(document.getElementById('restoreToShopModal')).close();

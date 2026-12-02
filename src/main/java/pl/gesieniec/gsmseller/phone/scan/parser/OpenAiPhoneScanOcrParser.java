@@ -65,7 +65,6 @@ public class OpenAiPhoneScanOcrParser implements OcrDataParser {
             return dto;
 
         } catch (Exception e) {
-            log.error("❌ Failed to parse OCR data via OpenAI", e);
             throw new IllegalStateException("Failed to parse OCR phone data", e);
         }
     }

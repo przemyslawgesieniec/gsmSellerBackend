@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.repair.client;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,12 @@ public class RepairClientController {
     }
 
     @PostMapping
-    public RepairClientDto createClient(@RequestBody RepairClientDto dto) {
+    public RepairClientDto createClient(@Valid @RequestBody RepairClientDto dto) {
         return service.createClient(dto);
     }
 
     @PutMapping("/{technicalId}")
-    public RepairClientDto updateClient(@PathVariable java.util.UUID technicalId, @RequestBody RepairClientDto dto) {
+    public RepairClientDto updateClient(@PathVariable java.util.UUID technicalId, @Valid @RequestBody RepairClientDto dto) {
         return service.updateClient(technicalId, dto);
     }
 

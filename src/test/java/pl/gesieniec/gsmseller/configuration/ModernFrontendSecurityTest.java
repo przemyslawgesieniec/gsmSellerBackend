@@ -50,6 +50,9 @@ class ModernFrontendSecurityTest {
         mvc.perform(get("/v2/receipt-edit.html")).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/receipt/11111111-1111-4111-8111-111111111111/edit"))
             .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/event-log/11111111-1111-4111-8111-111111111111/error"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message").value("Brak uprawnień do wykonania operacji."));
     }
 
     @Test
@@ -60,11 +63,24 @@ class ModernFrontendSecurityTest {
         }
     }
 
+    @Test
+    void anonymousApiRequestReceivesJsonInsteadOfLoginPage() throws Exception {
+        mvc.perform(get("/api/v1/phones"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.message").value("Zaloguj się ponownie, aby wykonać operację."));
+    }
+
     @Configuration
     @EnableWebSecurity
     @EnableWebMvc
-    @Import(SecurityConfig.class)
+    @Import({SecurityConfig.class, EndpointErrorResponse.class})
     static class Config implements WebMvcConfigurer {
+        @Bean pl.gesieniec.gsmseller.eventlog.EndpointFailureRecorder endpointFailureRecorder() {
+            return org.mockito.Mockito.mock(pl.gesieniec.gsmseller.eventlog.EndpointFailureRecorder.class);
+        }
+        @Bean com.fasterxml.jackson.databind.ObjectMapper objectMapper() {
+            return new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+        }
         @Bean UserDetailsService users() { return new InMemoryUserDetailsManager(); }
         @Override public void addResourceHandlers(ResourceHandlerRegistry registry) {
             registry.addResourceHandler("/**").addResourceLocations("classpath:/static/");

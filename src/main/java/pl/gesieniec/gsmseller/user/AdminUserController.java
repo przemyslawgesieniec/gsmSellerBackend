@@ -1,5 +1,6 @@
 package pl.gesieniec.gsmseller.user;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ public class AdminUserController {
     @PutMapping("/{id}/active")
     public void setActive(
         @PathVariable Long id,
-        @RequestBody ActiveRequest req
+        @Valid @RequestBody ActiveRequest req
     ) {
         userService.setUserActive(id, req.active());
     }
@@ -36,7 +37,7 @@ public class AdminUserController {
     @PutMapping("/{id}/dynamic-location")
     public void setDynamicLocation(
         @PathVariable Long id,
-        @RequestBody DynamicLocationRequest req
+        @Valid @RequestBody DynamicLocationRequest req
     ) {
         userService.setDynamicLocation(id, req.enabled());
     }

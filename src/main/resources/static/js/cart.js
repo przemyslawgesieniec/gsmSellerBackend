@@ -76,11 +76,11 @@ function renderCartCard(data) {
                     <div class="input-field" style="margin-top:12px; max-width:130px;">
                        <div class="price-edit">
                         <input type="number"
-                               class="price-input"
+                               class="price-input" required max="99999999.99" data-api-field="price"
                                data-technical-id="${phone.technicalId}"
                                value="${phone.sellingPrice}"
                                step="0.01"
-                               min="0">
+                               min="0.01">
                     </div>
                         <label class="active" for="price-${phone.technicalId}">Cena (zł)</label>
                     </div>
@@ -127,7 +127,7 @@ function renderCartCard(data) {
             <div style="flex-grow:1; margin-right:15px; line-height:1.4;">
                 <div class="input-field" style="margin-top:12px;">
                     <input type="text"
-                           class="desc-input"
+                           class="desc-input" required maxlength="500" data-api-field="description"
                            data-technical-id="${item.technicalId}"
                            data-type="MISC"
                            value="${item.description}">
@@ -140,12 +140,12 @@ function renderCartCard(data) {
 
                 <div class="input-field" style="margin-top:12px; max-width:130px;">
                     <input type="number"
-                           class="price-input"
+                           class="price-input" required max="99999999.99" data-api-field="price"
                            data-technical-id="${item.technicalId}"
                            data-type="MISC"
                            value="${item.price}"
                            step="0.01"
-                           min="0">
+                           min="0.01">
                     <label class="active">Cena (zł)</label>
                 </div>
 
@@ -235,7 +235,7 @@ function addManualItem() {
             <div style="flex-grow:1; margin-right:15px;">
                 <div class="input-field" style="margin-top:12px;">
                     <input type="text"
-                           class="desc-input"
+                           class="desc-input" required maxlength="500" data-api-field="description"
                            data-technical-id="${tempId}"
                            data-type="MISC">
                     <label class="active">Opis</label>
@@ -247,11 +247,11 @@ function addManualItem() {
 
                 <div class="input-field" style="margin-top:12px; max-width:130px;">
                     <input type="number"
-                           class="price-input"
+                           class="price-input" required max="99999999.99" data-api-field="price"
                            data-technical-id="${tempId}"
                            data-type="MISC"
                            step="0.01"
-                           min="0">
+                           min="0.01">
                     <label class="active">Cena (zł)</label>
                 </div>
 
@@ -421,6 +421,8 @@ document.addEventListener("click", async (e) => {
 
     const technicalId = btn.dataset.technicalId;
     const type = btn.dataset.type;
+    const fields = document.querySelectorAll(`input[data-technical-id="${CSS.escape(technicalId)}"]`);
+    if (!FormFeedback.validate(fields)) return;
 
     try {
         if (type === "PHONE") {
